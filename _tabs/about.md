@@ -3,7 +3,7 @@ icon: fas fa-info-circle
 order: 4
 ---
 
-## Principal Enterprise Architect · Cross-functional Leader
+## Principal Systems Architect · Cross-functional Leader
 
 ### Cloud Platform · AI/GenAI · API & Data · DevSecOps · Enterprise Architecture · Stakeholder management
 
