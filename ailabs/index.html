@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Labs | Ramesha C Gowda</title>
+<meta name="description" content="Hands-on AI platform labs: model, MCP tool and agent routing on Azure AI Gateway for a fictional insurer.">
+<link rel="stylesheet" href="assets/ailabs.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="./"><span class="mark">AI</span>AI Labs</a>
+  <nav><a class="on" href="./">Labs</a><a href="#path">Learning path</a><a href="#approach">Approach</a></nav>
+  <a class="btn ghost" href="/">Main site</a>
+</div></header>
+
+<div class="hero"><div class="wrap">
+  <span class="eyebrow">Hands-on · Azure AI Gateway · Microsoft Foundry</span>
+  <h1>Learning how an AI platform is governed, by building one</h1>
+  <p class="sub">Practical labs that put every model, tool and agent call behind one gateway. The use case is <strong>Waterdown Mutual</strong>, a fictional insurer with fully synthetic data.</p>
+  <div class="cta"><a class="btn" href="lab1/">Open Lab 1: Model router</a><a class="btn ghost" href="#path">See the learning path</a></div>
+  <div class="stats">
+    <div><b>3</b><span>routers: model, tool, agent</span></div>
+    <div><b>3</b><span>models behind one endpoint</span></div>
+    <div><b>8</b><span>routing experiments in Lab 1</span></div>
+    <div><b>0</b><span>real customer data</span></div>
+  </div>
+</div></div>
+
+<section class="blk"><div class="wrap">
+  <h2>Labs</h2>
+  <p class="lede">Each lab is run for real on my own Azure subscription, then published as a recorded replay you can step through.</p>
+  <div class="grid">
+    <a class="card" href="lab1/"><div class="ico">⇄</div><h3>Lab 1a · Model router</h3>
+      <p>Aliases, weights, priority, header conditions, session affinity and auto model selection.</p>
+      <span class="pill ok">Tested</span><span class="pill">Explorer + replay</span></a>
+    <div class="card"><div class="ico">⚒</div><h3>Lab 1b · MCP tool router</h3>
+      <p>One federated MCP endpoint for policy, claims and service tools, with allow and block lists.</p>
+      <span class="pill next">Next</span></div>
+    <div class="card"><div class="ico">◎</div><h3>Lab 1c · Agent router</h3>
+      <p>Coordinator plus policy, claims and service agents (Microsoft Agent Framework), all governed by the gateway.</p>
+      <span class="pill">Planned</span></div>
+    <div class="card"><div class="ico">⛨</div><h3>Governance baseline</h3>
+      <p>Token limits, identity per caller, content safety, OpenTelemetry tracing and cost attribution.</p>
+      <span class="pill">Planned</span></div>
+  </div>
+</div></section>
+
+<section class="blk" id="path"><div class="wrap">
+  <h2>Learning path</h2>
+  <p class="lede">Infrastructure and governance first, then the domain layer. Portal first to learn, Terraform once each piece is understood.</p>
+  <ol class="path">
+    <li><div><b>Platform foundation</b><span>Gateway, Foundry account, three cheap models, monitoring, tags, Entra-only access.</span></div></li>
+    <li><div><b>Model routing</b><span>How the gateway picks a model, observed through the served-model header on every call.</span></div></li>
+    <li><div><b>Tool routing</b><span>MCP servers for policy, claims and service behind one governed endpoint.</span></div></li>
+    <li><div><b>Agent routing</b><span>Supervisor and specialist agents whose model and tool calls all pass through the gateway.</span></div></li>
+    <li><div><b>Governance and IaC</b><span>Policies, quotas, observability, then import everything into Terraform.</span></div></li>
+  </ol>
+</div></section>
+
+<section class="blk" id="approach"><div class="wrap">
+  <h2>Approach</h2>
+  <div class="grid">
+    <div class="card"><h3>Platform vs domain</h3><p>Gateway, models, identity, monitoring and IaC are kept separate from agents, tools, data and prompts.</p></div>
+    <div class="card"><h3>Replay for the public</h3><p>Visitors see recordings of real runs. Live calls only run from my own machine with my own sign-in.</p></div>
+    <div class="card"><h3>No secrets, no real data</h3><p>Entra tokens, never keys in files. Fictional company, synthetic data, nothing from any employer.</p></div>
+  </div>
+  <div class="term" style="margin-top:18px"><div class="bar"><i></i><i></i><i></i></div>
+<pre><span class="c"># every call names an alias; the gateway decides which model serves it</span>
+<span class="b">$</span> ask llm-router "What does a deductible mean?" -H "session-id: alpha"
+<span class="g">200</span>  x-ms-served-model: <span class="y">gpt-5.4-nano</span>
+<span class="b">$</span> ask llm-router "What does a deductible mean?" -H "session-id: alpha"
+<span class="g">200</span>  x-ms-served-model: <span class="y">gpt-5.4-nano</span>   <span class="c"># session affinity holds</span></pre></div>
+</div></section>
+
+<footer><div class="wrap">
+  <div>AI Labs · personal learning projects by Ramesha C Gowda</div>
+  <div><a href="/">Main site</a> · <a href="lab1/">Lab 1</a></div>
+</div></footer>
+</body>
+</html>

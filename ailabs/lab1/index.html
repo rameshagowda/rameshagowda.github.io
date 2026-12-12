@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 1a: Model Router | AI Labs</title>
+<meta name="description" content="How Azure AI Gateway picks a model: aliases, weights, priority, conditions, session affinity and auto selection. Recorded runs and a live explorer.">
+<link rel="stylesheet" href="../assets/ailabs.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../"><span class="mark">AI</span>AI Labs</a>
+  <nav><a href="../">Labs</a><a class="on" href="#experiments">Experiments</a><a href="#explorer">Explorer</a><a href="#how">How selection works</a></nav>
+  <a class="btn ghost" href="/">Main site</a>
+</div></header>
+
+<div class="hero"><div class="wrap">
+  <span class="eyebrow">Lab 1a · Model router</span>
+  <h1>Which model answers, and why?</h1>
+  <p class="sub">One gateway endpoint, three Foundry models, and a set of aliases. Every call names an alias; the gateway decides the model and reports it in <code>x-ms-served-model</code>. Waterdown Mutual prompts, synthetic data.</p>
+  <div class="cta"><a class="btn" href="#experiments">Walk through the experiments</a><a class="btn ghost" href="#explorer">Open the explorer</a></div>
+  <div class="stats">
+    <div><b>3</b><span>models: gpt-5-nano, gpt-5-mini, gpt-5.4-nano</span></div>
+    <div><b>5</b><span>aliases: fast, careful, summarize, llm-router, auto</span></div>
+    <div><b>8</b><span>experiments, 7 run</span></div>
+    <div><b>1</b><span>endpoint: Responses API</span></div>
+  </div>
+</div></div>
+
+<section class="blk"><div class="wrap">
+  <h2>Setup</h2>
+  <p class="lede">Platform layer, built in the portal first. Everything is tagged <code>project=ailab1</code>; key auth is off, so callers use Entra tokens.</p>
+  <div class="grid">
+    <div class="card"><h3>Gateway</h3><p>Dedicated Azure AI Gateway in Canada East, system-assigned identity, Entra-only access.</p></div>
+    <div class="card"><h3>Models</h3><p>One Foundry account, three GlobalStandard deployments at low capacity. Cheapest models only while learning.</p></div>
+    <div class="card"><h3>Caller</h3><p>Role <em>AI Gateway Models User</em>; token for scope <code>https://ai.gateway.azure.com/Data.All</code>.</p></div>
+    <div class="card"><h3>Observability</h3><p>OpenTelemetry export to Application Insights for traces and token usage.</p></div>
+  </div>
+</div></section>
+
+<section class="blk" id="experiments"><div class="wrap">
+  <h2>Experiments</h2>
+  <p class="lede">Each one changes a single routing setting, sends a few calls, and checks the served model. Results below are what I observed; small samples vary.</p>
+
+  <details class="exp" open><summary><span class="n">01</span><h3>One alias per model</h3><span class="pill ok">Run</span></summary><div class="body">
+    <p>Import the three deployments; each gets its own alias.</p>
+    <div class="tabs"><button class="on">Portal</button><button>Test</button></div>
+    <div class="pane on"><ol><li>Gateway → Models → Import from Foundry: select the three deployments.</li><li>Name the aliases <code>fast</code> (gpt-5-nano), <code>careful</code> (gpt-5-mini), <code>summarize</code> (gpt-5.4-nano). Leave auto selection off.</li></ol></div>
+    <div class="pane"><div class="term"><pre><span class="b">$</span> ask fast "Hi"; ask careful "Hi"; ask summarize "Hi"</pre></div></div>
+    <div class="check"><b>Observed:</b> each alias served its own model. Nano models can return <code>incomplete</code> when reasoning tokens use up <code>max_output_tokens</code>.</div>
+    <div class="row"><button class="btn ghost" data-try="Three aliases">Try in explorer</button></div>
+  </div></details>
+
+  <details class="exp"><summary><span class="n">02</span><h3>Round robin across three models</h3><span class="pill ok">Run</span></summary><div class="body">
+    <p>One alias, <code>llm-router</code>, with all three models as backends at equal priority and weight.</p>
+    <div class="tabs"><button class="on">Portal</button><button>CLI</button><button>Test</button></div>
+    <div class="pane on"><ol><li>Models → New alias <code>llm-router</code> → add the three backend models.</li><li>Priority 0 and weight 1 on each.</li></ol></div>
+    <div class="pane"><div class="term"><pre><span class="c"># inspect the alias as the gateway sees it</span>
+<span class="b">$</span> az rest --method get --url "$WS/aliases/llm-router?api-version=2026-11-01"</pre></div></div>
+    <div class="pane"><div class="term"><pre><span class="b">$</span> for i in {1..9}; do ask llm-router "Hi"; done</pre></div></div>
+    <div class="check"><b>Observed:</b> 9 calls split 3 / 3 / 3.</div>
+    <div class="row"><button class="btn ghost" data-try="Round robin">Try in explorer</button></div>
+  </div></details>
+
+  <details class="exp"><summary><span class="n">03</span><h3>Priority</h3><span class="pill ok">Run</span></summary><div class="body">
+    <p>Lower number wins. Lower-priority models only serve when higher ones are filtered out or fail (with failure rules).</p>
+    <div class="tabs"><button class="on">Portal</button><button>Test</button></div>
+    <div class="pane on"><ol><li>On <code>llm-router</code>, give gpt-5-mini priority 0 and the others a higher number.</li></ol></div>
+    <div class="pane"><div class="term"><pre><span class="b">$</span> for i in {1..9}; do ask llm-router "Hi"; done</pre></div></div>
+    <div class="check"><b>Observed:</b> 9 of 9 served by gpt-5-mini.</div>
+    <div class="row"><button class="btn ghost" data-try="Priority">Try in explorer</button></div>
+  </div></details>
+
+  <details class="exp"><summary><span class="n">04</span><h3>Weighted split</h3><span class="pill ok">Run</span></summary><div class="body">
+    <p>Weights split by request count, not tokens, among models at the same priority.</p>
+    <div class="tabs"><button class="on">Portal</button><button>Test</button></div>
+    <div class="pane on"><ol><li>Two backends at the same priority, weights 3 and 1.</li><li>Double-check which row gets which weight; the portal rows are easy to mix up.</li></ol></div>
+    <div class="pane"><div class="term"><pre><span class="b">$</span> for i in {1..8}; do ask llm-router "Hi"; done</pre></div></div>
+    <div class="check"><b>Observed:</b> 8 calls split 6 : 2, matching 3 : 1.</div>
+    <div class="row"><button class="btn ghost" data-try="Weights 3:1">Try in explorer</button></div>
+  </div></details>
+
+  <details class="exp"><summary><span class="n">05</span><h3>Header condition</h3><span class="pill ok">Run</span></summary><div class="body">
+    <p>A CEL <code>when</code> condition makes a backend eligible only for some requests. Conditions can read headers, key and JWT claims, but not the prompt.</p>
+    <div class="tabs"><button class="on">Portal</button><button>Test</button></div>
+    <div class="pane on"><ol><li>Alias → <em>Backend models</em> tab → <em>…</em> on a model row → Set condition. (Not under Policies.)</li><li>Example: send premium callers to gpt-5-mini, based on a request header.</li></ol></div>
+    <div class="pane"><div class="term"><pre><span class="b">$</span> ask llm-router "Hi" -H "x-tier: premium"   <span class="c"># header name is an example</span></pre></div></div>
+    <div class="check"><b>Observed:</b> requests with the header went to gpt-5-mini; requests without it went to the other models.</div>
+    <div class="row"><button class="btn ghost" data-try="Header condition">Try in explorer</button></div>
+  </div></details>
+
+  <details class="exp"><summary><span class="n">06</span><h3>Session affinity</h3><span class="pill ok">Run</span></summary><div class="body">
+    <p>A CEL key keeps a conversation on the same backend. Selection order decides whether affinity beats priority.</p>
+    <div class="tabs"><button class="on">Portal</button><button>CLI</button><button>Test</button></div>
+    <div class="pane on"><ol><li>Edit alias → Session affinity → key expression on a <code>session-id</code> header.</li><li>Selection order: affinity first, then priority. Save, then confirm with a GET; my first portal save didn't stick.</li></ol></div>
+    <div class="pane"><div class="term"><pre><span class="c"># excerpt of the alias properties</span>
+"sessionBackendPreference": { "key": "@cel('session-id' in request.headers ? request.headers['session-id'][0] : '')" },
+"selectionOrder": ["sessionBackendPreference", "priority"]</pre></div></div>
+    <div class="pane"><div class="term"><pre><span class="b">$</span> for s in alpha bravo charlie; do for i in 1 2 3; do ask llm-router "Hi" -H "session-id: $s"; done; done</pre></div></div>
+    <div class="check"><b>Observed:</b> alpha always gpt-5.4-nano, bravo always gpt-5-nano, charlie always gpt-5-mini; calls without a session rotated.</div>
+    <div class="row"><button class="btn ghost" data-try="Affinity alpha">Try in explorer</button></div>
+  </div></details>
+
+  <details class="exp"><summary><span class="n">07</span><h3>Auto model selection</h3><span class="pill ok">Run</span></summary><div class="body">
+    <p>The gateway hands the choice to Foundry Model Router (preview). The pick shows in <code>x-ms-model-router-model</code>.</p>
+    <div class="tabs"><button class="on">Portal</button><button>Test</button></div>
+    <div class="pane on"><ol><li>New alias <code>auto</code> with gpt-5-nano and gpt-5-mini; turn on auto selection.</li><li>Run the same easy and hard prompts under each objective: Balanced, Cost, Quality.</li></ol></div>
+    <div class="pane"><div class="term"><pre><span class="b">$</span> ask auto "Say hi in five words."
+<span class="b">$</span> ask auto "Deductible 1,000, 80% coinsurance, loss 6,500: insurer pays?"</pre></div></div>
+    <div class="check"><b>Observed:</b> Balanced and Quality picked gpt-5-mini and solved the hard prompt. Cost picked gpt-5-nano every time; 2 of 3 runs ended <code>incomplete</code> after spending the token budget on reasoning.</div>
+    <div class="row"><button class="btn ghost" data-try="Auto (hard)">Try in explorer</button></div>
+  </div></details>
+
+  <details class="exp"><summary><span class="n">08</span><h3>Failover</h3><span class="pill">Not run</span></summary><div class="body">
+    <p>Without failure rules the gateway does not retry another backend. Skipped for now; it needs failure rules and a way to make one backend fail (for example a tiny-capacity deployment).</p>
+    <div class="check warnbox"><b>Takeaway:</b> priority and weight alone are not resilience. Add failure rules before relying on a backup model.</div>
+  </div></details>
+</div></section>
+<section class="blk" id="explorer"><div class="wrap">
+  <h2>Explorer</h2>
+  <p class="lede">Replay recorded runs, or (author only) send live calls through a local proxy.</p>
+  <div class="seg"><button id="tabReplay" class="on">Replay</button><button id="tabLive">Live (author only)</button></div>
+
+  <div id="replay" class="card" style="margin-top:14px">
+    <div class="fgrid" style="margin-top:0">
+      <div><label for="recSel">Recording</label><select id="recSel"><option value="">Loading list…</option></select></div>
+      <div><label for="recFile">Or open a recording file (.json)</label><input id="recFile" type="file" accept="application/json"></div>
+      <div><label for="speed">Speed</label><select id="speed"><option value="1">Original timing</option><option value="4">4x</option><option value="0">Instant</option></select></div>
+    </div>
+    <div class="row"><button class="btn" id="playBtn" disabled>Play</button><span class="note" id="recInfo"></span></div>
+  </div>
+
+  <div id="live" class="card hide" style="margin-top:14px">
+    <p class="note" style="margin-top:0">Runs only on the author's machine: start <code>proxy/ailab_proxy.py</code> (uses your own <code>az login</code>; no token is typed here or stored). Use Chrome or Edge, and allow the local network prompt if shown.</p>
+    <div class="chips" id="presets"></div>
+    <div class="fgrid">
+      <div><label for="proxy">Proxy URL</label><input id="proxy" value="http://127.0.0.1:8787/"></div>
+      <div><label for="alias">Alias (model field)</label><input id="alias" value="llm-router" list="aliases">
+        <datalist id="aliases"><option>fast</option><option>careful</option><option>summarize</option><option>llm-router</option><option>auto</option></datalist></div>
+      <div><label for="repeat">Repeat</label><input id="repeat" type="number" min="1" max="20" value="3"></div>
+      <div><label for="maxTok">max_output_tokens</label><input id="maxTok" type="number" min="16" max="4000" value="800"></div>
+    </div>
+    <div class="fgrid">
+      <div><label for="prompt">Prompt</label><textarea id="prompt">In one sentence, what does a home insurance deductible mean for a Waterdown Mutual customer?</textarea></div>
+      <div><label for="hdrs">Extra headers (one per line, name: value)</label><textarea id="hdrs" placeholder="x-tier: premium&#10;session-id: alpha"></textarea></div>
+    </div>
+    <div class="fgrid">
+      <div><label for="label">Run label (saved in the recording)</label><input id="label" placeholder="e.g. Weights 3:1 on llm-router"></div>
+      <div><label for="cfgNote">Gateway config at the time</label><input id="cfgNote" placeholder="e.g. nano w3, mini w1"></div>
+    </div>
+    <div class="row"><button class="btn" id="runBtn">Send</button><button class="btn ghost" id="healthBtn">Check proxy</button><span class="note" id="liveInfo"></span></div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h3 id="resTitle" style="margin:0 0 10px">Results</h3>
+    <div class="tally" id="tally"><span class="note">No calls yet.</span></div>
+    <div style="overflow-x:auto"><table><thead><tr><th>#</th><th>Alias</th><th>Headers</th><th>HTTP</th><th>Served model</th><th>Router pick</th><th>Tokens in / out / reasoning</th><th>ms</th><th>Answer</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div class="row"><button class="btn ghost" id="dlBtn" disabled>Download recording</button><button class="btn ghost" id="clrBtn">Clear</button></div>
+  </div>
+</div></section>
+
+<section class="blk" id="how"><div class="wrap">
+  <h2>How the gateway selects a model</h2>
+  <ol class="path">
+    <li><div><b>Conditions</b><span>CEL <code>when</code> rules filter which backends are eligible for this request.</span></div></li>
+    <li><div><b>Session affinity and priority</b><span>Applied in the alias's selection order; lower priority number wins.</span></div></li>
+    <li><div><b>Weight</b><span>Splits requests by count among equal-priority backends.</span></div></li>
+    <li><div><b>Failure rules</b><span>Retry on another backend. Without them, there is no failover.</span></div></li>
+    <li><div><b>Auto selection</b><span>Optional: Foundry Model Router picks per prompt, by objective (Balanced, Cost, Quality).</span></div></li>
+  </ol>
+</div></section>
+
+<footer><div class="wrap">
+  <div>Recordings come from real calls on the author's own Azure subscription. Small-model answers can be wrong; this lab is about routing, not insurance advice.</div>
+  <div><a href="../">AI Labs</a> · <a href="/">Main site</a></div>
+</div></footer>
+<script>
+document.querySelectorAll("details.exp").forEach(d=>{const bs=[...d.querySelectorAll(".tabs button")],ps=[...d.querySelectorAll(".pane")];
+  bs.forEach((b,i)=>b.onclick=()=>{bs.forEach(x=>x.classList.remove("on"));ps.forEach(x=>x.classList.remove("on"));b.classList.add("on");ps[i].classList.add("on");});});
+document.querySelectorAll("[data-try]").forEach(b=>b.onclick=()=>{document.getElementById("tabLive").click();
+  const chip=[...document.querySelectorAll("#presets button")].find(x=>x.textContent===b.dataset.try);if(chip)chip.click();
+  document.getElementById("explorer").scrollIntoView();});
+</script>
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const PRESETS=[
+    {n:"Three aliases",alias:"fast",note:"Run once each for fast, careful, summarize",h:""},
+    {n:"Round robin",alias:"llm-router",rep:9,h:""},
+    {n:"Priority",alias:"llm-router",rep:6,h:""},
+    {n:"Weights 3:1",alias:"llm-router",rep:8,h:""},
+    {n:"Header condition",alias:"llm-router",rep:4,h:"x-tier: premium"},
+    {n:"Affinity alpha",alias:"llm-router",rep:3,h:"session-id: alpha"},
+    {n:"Affinity bravo",alias:"llm-router",rep:3,h:"session-id: bravo"},
+    {n:"Auto (easy)",alias:"auto",rep:1,h:"",p:"Say hi to a Waterdown Mutual customer in five words."},
+    {n:"Auto (hard)",alias:"auto",rep:1,h:"",p:"A Waterdown Mutual policy has a $1,000 deductible and 80% coinsurance after the deductible. A covered loss is $6,500. How much does the insurer pay? Show the steps briefly."}
+  ];
+  let rec=null, recordings=[];
+  const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const short=m=>m?m.replace(/-20\d\d-\d\d-\d\d$/,""):"";
+
+  function tab(live){$("tabLive").classList.toggle("on",live);$("tabReplay").classList.toggle("on",!live);
+    $("live").classList.toggle("hide",!live);$("replay").classList.toggle("hide",live);}
+  $("tabLive").onclick=()=>tab(true);$("tabReplay").onclick=()=>tab(false);
+
+  PRESETS.forEach(p=>{const b=document.createElement("button");b.textContent=p.n;b.onclick=()=>{
+    $("alias").value=p.alias;$("repeat").value=p.rep||1;$("hdrs").value=p.h;if(p.p)$("prompt").value=p.p;$("label").value=p.n;
+    $("liveInfo").textContent=p.note||"Set the gateway config to match, then Send.";};$("presets").appendChild(b);});
+
+  function parseHdrs(t){const o={};t.split("\n").forEach(l=>{const i=l.indexOf(":");if(i>0){const k=l.slice(0,i).trim(),v=l.slice(i+1).trim();
+    if(k&&!/^authorization$|^api-key$/i.test(k))o[k]=v;}});return o;}
+
+  function addRow(c){
+    const tb=$("rows"),tr=document.createElement("tr"),n=tb.children.length+1;
+    const hs=Object.entries(c.headers||{}).map(([k,v])=>k+": "+v).join("\n");
+    const cls=c.status===200?(c.respStatus==="incomplete"?"warn":"ok"):"err";
+    tr.innerHTML=`<td>${n}</td><td>${esc(c.alias)}</td><td><code>${esc(hs)}</code></td><td class="${cls}">${esc(c.status)}${c.respStatus&&c.respStatus!=="completed"?" "+esc(c.respStatus):""}</td>
+      <td><strong>${esc(short(c.served))}</strong></td><td>${esc(short(c.routerPick))}</td><td>${esc(c.tin)} / ${esc(c.tout)} / ${esc(c.treason)}</td><td>${esc(c.ms)}</td><td class="ans">${esc(c.answer)}</td>`;
+    tb.appendChild(tr);tally();
+  }
+  function tally(){const counts={};(rec?rec.calls:[]).forEach(c=>{const k=short(c.served)||("HTTP "+c.status);counts[k]=(counts[k]||0)+1;});
+    const max=Math.max(1,...Object.values(counts));
+    $("tally").innerHTML=Object.entries(counts).map(([k,v])=>`<span><strong>${esc(k)}</strong> ${v}<span class="bar" style="width:${Math.round(80*v/max)}px"></span></span>`).join("");}
+  function newRec(meta){rec=Object.assign({schema:"ailabs.lab1.model-router/v1",recordedAt:new Date().toISOString(),calls:[]},meta);
+    $("rows").innerHTML="";tally();$("dlBtn").disabled=true;}
+
+  function extract(b){const out=(b&&b.output)||[];const msg=out.find(o=>o.type==="message");
+    return {respStatus:b&&b.status,answer:(msg&&msg.content&&msg.content[0]&&msg.content[0].text)||(b&&b.error&&(b.error.message||b.message))||(b&&b.message)||"(no text)",
+      tin:b&&b.usage&&b.usage.input_tokens,tout:b&&b.usage&&b.usage.output_tokens,
+      treason:b&&b.usage&&b.usage.output_tokens_details&&b.usage.output_tokens_details.reasoning_tokens};}
+
+  $("healthBtn").onclick=async()=>{try{const r=await fetch($("proxy").value);const j=await r.json();
+    $("liveInfo").innerHTML=j.ok?`<span class="ok">Proxy reachable</span>${j.upstream_set?"":" (upstream URL not set)"}`:"Unexpected reply";}
+    catch(e){$("liveInfo").innerHTML=`<span class="err">Proxy not reachable: start ailab_proxy.py</span>`;}};
+
+  $("runBtn").onclick=async()=>{
+    const alias=$("alias").value.trim(),prompt=$("prompt").value,n=Math.min(20,Math.max(1,+$("repeat").value||1)),
+      maxT=+$("maxTok").value||800,headers=parseHdrs($("hdrs").value);
+    if(!rec||rec.mode!=="live"||rec.label!==$("label").value)newRec({mode:"live",label:$("label").value,gatewayConfig:$("cfgNote").value});
+    $("runBtn").disabled=true;$("resTitle").textContent="Results: "+(rec.label||"live run");
+    const t0=performance.now();
+    for(let i=0;i<n;i++){
+      $("liveInfo").textContent=`Call ${i+1} of ${n}…`;
+      const st=performance.now();let c={alias,headers,prompt,maxOutputTokens:maxT,offsetMs:Math.round(st-t0)};
+      try{const r=await fetch($("proxy").value,{method:"POST",headers:Object.assign({"Content-Type":"application/json"},headers),
+          body:JSON.stringify({model:alias,max_output_tokens:maxT,input:prompt})});
+        let b=null;try{b=await r.json();}catch(_){}
+        Object.assign(c,{status:r.status,served:r.headers.get("x-ms-served-model"),routerPick:r.headers.get("x-ms-model-router-model"),
+          ms:+(r.headers.get("x-ailab-latency-ms"))||Math.round(performance.now()-st)},extract(b));
+      }catch(e){Object.assign(c,{status:"ERR",answer:"Network error: is the proxy running? "+e.message,ms:Math.round(performance.now()-st)});}
+      rec.calls.push(c);addRow(c);
+    }
+    $("liveInfo").textContent=`Done: ${n} call(s).`;$("runBtn").disabled=false;$("dlBtn").disabled=false;
+  };
+
+  $("dlBtn").onclick=()=>{if(!rec)return;const name=(rec.recordedAt.slice(0,10)+"-"+(rec.label||"run")).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/-+$/,"")+".json";
+    const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(rec,null,2)],{type:"application/json"}));a.download=name;a.click();};
+  $("clrBtn").onclick=()=>{rec=null;$("rows").innerHTML="";tally();$("dlBtn").disabled=true;$("resTitle").textContent="Results";};
+
+  // Replay
+  let loaded=null;
+  function setLoaded(r,src){if(!r||!Array.isArray(r.calls)){$("recInfo").innerHTML='<span class="err">Not a Lab 1 recording.</span>';return;}
+    loaded=r;$("playBtn").disabled=false;
+    $("recInfo").textContent=`${r.label||src}: ${r.calls.length} calls, recorded from a real run on ${(r.recordedAt||"").slice(0,10)}${r.gatewayConfig?". Config: "+r.gatewayConfig:""}`;}
+  fetch("recordings/index.json").then(r=>r.json()).then(list=>{recordings=list.recordings||[];
+    $("recSel").innerHTML=recordings.length?'<option value="">Choose…</option>'+recordings.map((x,i)=>`<option value="${i}">${esc(x.label)}</option>`).join(""):'<option value="">No recordings published yet</option>';})
+    .catch(()=>{$("recSel").innerHTML='<option value="">No recordings published yet</option>';});
+  $("recSel").onchange=e=>{const x=recordings[e.target.value];if(!x)return;fetch("recordings/"+x.file).then(r=>r.json()).then(r=>setLoaded(r,x.file))
+    .catch(()=>$("recInfo").innerHTML='<span class="err">Could not load recording.</span>');};
+  $("recFile").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{setLoaded(JSON.parse(t),f.name);}catch(_){$("recInfo").innerHTML='<span class="err">Invalid JSON.</span>';}});};
+  $("playBtn").onclick=async()=>{if(!loaded)return;const sp=+$("speed").value;$("playBtn").disabled=true;
+    newRec({mode:"replay",label:loaded.label});rec.recordedAt=loaded.recordedAt||rec.recordedAt;
+    $("resTitle").textContent="Replay: "+(loaded.label||"recording");let prev=0;
+    for(const c of loaded.calls){const wait=sp?Math.max(0,((c.offsetMs||0)-prev)/sp):0;prev=c.offsetMs||0;
+      if(wait)await new Promise(r=>setTimeout(r,Math.min(wait,15000)));rec.calls.push(c);addRow(c);}
+    $("playBtn").disabled=false;};
+})();
+</script>
+</body>
+</html>
