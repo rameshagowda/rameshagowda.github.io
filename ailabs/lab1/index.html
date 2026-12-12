@@ -3,98 +3,184 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lab 1: Model Router Explorer | AI Labs</title>
-<meta name="description" content="Explore how Azure AI Gateway picks a model: aliases, weights, priority, conditions, session affinity and auto selection.">
-<style>
-:root{--bg:#0f1419;--card:#171d24;--line:#2a323c;--txt:#e6e9ee;--mut:#97a3b1;--acc:#4aa3ff;--ok:#3ecf8e;--warn:#f0b429;--err:#ff6b6b;--in:#0b1015}
-@media (prefers-color-scheme: light){:root{--bg:#f6f7f9;--card:#fff;--line:#dde2e8;--txt:#1b2129;--mut:#5b6673;--acc:#0b6bcb;--ok:#13804f;--warn:#a86b00;--err:#c22;--in:#f9fafb}}
-*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt)}
-main{max-width:1100px;margin:0 auto;padding:28px 20px 64px}
-a{color:var(--acc)}nav a{color:var(--mut);text-decoration:none;font-size:14px;margin-right:14px}
-h1{margin:10px 0 2px;font-size:26px}.lead{color:var(--mut);margin:0 0 18px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:12px 0}
-.card h2{margin:0 0 10px;font-size:17px}
-.tabs button{background:none;border:1px solid var(--line);color:var(--mut);padding:7px 14px;border-radius:8px;cursor:pointer;margin-right:6px}
-.tabs button.on{color:var(--txt);border-color:var(--acc)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 14px}
-label{display:block;font-size:13px;color:var(--mut);margin-bottom:3px}
-input,select,textarea{width:100%;background:var(--in);color:var(--txt);border:1px solid var(--line);border-radius:7px;padding:7px 9px;font:inherit}
-textarea{min-height:64px;font-family:ui-monospace,Menlo,monospace;font-size:13px}
-.btn{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:8px 16px;font-weight:600;cursor:pointer}
-.btn.sec{background:none;color:var(--acc);border:1px solid var(--acc)}.btn:disabled{opacity:.5;cursor:default}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
-.presets button{background:var(--in);border:1px solid var(--line);color:var(--txt);border-radius:99px;padding:4px 11px;font-size:13px;cursor:pointer;margin:0 6px 6px 0}
-.note{font-size:13px;color:var(--mut)}.pill{font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid var(--line)}
-.ok{color:var(--ok)}.warn{color:var(--warn)}.err{color:var(--err)}
-table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
-th{color:var(--mut);font-weight:600}td.ans{max-width:380px;white-space:pre-wrap;word-break:break-word}
-.tally span{display:inline-block;margin:0 14px 6px 0}.bar{display:inline-block;height:8px;background:var(--acc);border-radius:4px;vertical-align:middle;margin-left:6px}
-.hide{display:none}code{font-family:ui-monospace,Menlo,monospace;font-size:13px}
-</style>
+<title>Lab 1a: Model Router | AI Labs</title>
+<meta name="description" content="How Azure AI Gateway picks a model: aliases, weights, priority, conditions, session affinity and auto selection. Recorded runs and a live explorer.">
+<link rel="stylesheet" href="../assets/ailabs.css">
 </head>
 <body>
-<main>
-<nav><a href="/">Main site</a><a href="../">AI Labs</a></nav>
-<h1>Lab 1: Model Router Explorer</h1>
-<p class="lead">How the Azure AI Gateway decides which model answers. Fictional insurer <strong>Waterdown Mutual</strong>, synthetic prompts. Each row shows the model the gateway actually served (<code>x-ms-served-model</code>).</p>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../"><span class="mark">AI</span>AI Labs</a>
+  <nav><a href="../">Labs</a><a class="on" href="#experiments">Experiments</a><a href="#explorer">Explorer</a><a href="#how">How selection works</a></nav>
+  <a class="btn ghost" href="/">Main site</a>
+</div></header>
 
-<div class="tabs"><button id="tabReplay" class="on">Replay (recorded runs)</button><button id="tabLive">Live (author only)</button></div>
+<div class="hero"><div class="wrap">
+  <span class="eyebrow">Lab 1a · Model router</span>
+  <h1>Which model answers, and why?</h1>
+  <p class="sub">One gateway endpoint, three Foundry models, and a set of aliases. Every call names an alias; the gateway decides the model and reports it in <code>x-ms-served-model</code>. Waterdown Mutual prompts, synthetic data.</p>
+  <div class="cta"><a class="btn" href="#experiments">Walk through the experiments</a><a class="btn ghost" href="#explorer">Open the explorer</a></div>
+  <div class="stats">
+    <div><b>3</b><span>models: gpt-5-nano, gpt-5-mini, gpt-5.4-nano</span></div>
+    <div><b>5</b><span>aliases: fast, careful, summarize, llm-router, auto</span></div>
+    <div><b>8</b><span>experiments, 7 run</span></div>
+    <div><b>1</b><span>endpoint: Responses API</span></div>
+  </div>
+</div></div>
 
-<!-- REPLAY -->
-<section id="replay" class="card">
-<h2>Replay a recorded run</h2>
-<div class="grid">
-<div><label for="recSel">Recording</label><select id="recSel"><option value="">Loading list…</option></select></div>
-<div><label for="recFile">Or open a recording file (.json)</label><input id="recFile" type="file" accept="application/json"></div>
-<div><label for="speed">Speed</label><select id="speed"><option value="1">Original timing</option><option value="4">4x</option><option value="0">Instant</option></select></div>
-</div>
-<div class="row"><button class="btn" id="playBtn" disabled>Play</button><span class="note" id="recInfo"></span></div>
-</section>
+<section class="blk"><div class="wrap">
+  <h2>Setup</h2>
+  <p class="lede">Platform layer, built in the portal first. Everything is tagged <code>project=ailab1</code>; key auth is off, so callers use Entra tokens.</p>
+  <div class="grid">
+    <div class="card"><h3>Gateway</h3><p>Dedicated Azure AI Gateway in Canada East, system-assigned identity, Entra-only access.</p></div>
+    <div class="card"><h3>Models</h3><p>One Foundry account, three GlobalStandard deployments at low capacity. Cheapest models only while learning.</p></div>
+    <div class="card"><h3>Caller</h3><p>Role <em>AI Gateway Models User</em>; token for scope <code>https://ai.gateway.azure.com/Data.All</code>.</p></div>
+    <div class="card"><h3>Observability</h3><p>OpenTelemetry export to Application Insights for traces and token usage.</p></div>
+  </div>
+</div></section>
 
-<!-- LIVE -->
-<section id="live" class="card hide">
-<h2>Live call through the local proxy</h2>
-<p class="note">Only works on the author's machine: run <code>proxy/ailab_proxy.py</code> locally (it uses your own <code>az login</code>; no token is typed here or stored). Use Chrome or Edge; Safari may block calls from an https page to localhost.</p>
-<div class="presets" id="presets"></div>
-<div class="grid">
-<div><label for="proxy">Proxy URL</label><input id="proxy" value="http://127.0.0.1:8787/"></div>
-<div><label for="alias">Alias (model field)</label><input id="alias" value="llm-router" list="aliases">
-<datalist id="aliases"><option>fast</option><option>careful</option><option>summarize</option><option>llm-router</option><option>auto</option></datalist></div>
-<div><label for="repeat">Repeat</label><input id="repeat" type="number" min="1" max="20" value="3"></div>
-<div><label for="maxTok">max_output_tokens</label><input id="maxTok" type="number" min="16" max="4000" value="800"></div>
-</div>
-<div class="grid" style="margin-top:10px">
-<div><label for="prompt">Prompt</label><textarea id="prompt">In one sentence, what does a home insurance deductible mean for a Waterdown Mutual customer?</textarea></div>
-<div><label for="hdrs">Extra headers (one per line, name: value)</label><textarea id="hdrs" placeholder="x-tier: premium&#10;session-id: alpha"></textarea></div>
-</div>
-<div class="grid" style="margin-top:10px">
-<div><label for="label">Run label (saved in the recording)</label><input id="label" placeholder="e.g. Weights 3:1 on llm-router"></div>
-<div><label for="cfgNote">Gateway config at the time (free text)</label><input id="cfgNote" placeholder="e.g. nano w3, mini w1, 5.4-nano off"></div>
-</div>
-<div class="row"><button class="btn" id="runBtn">Send</button><button class="btn sec" id="healthBtn">Check proxy</button><span class="note" id="liveInfo"></span></div>
-</section>
+<section class="blk" id="experiments"><div class="wrap">
+  <h2>Experiments</h2>
+  <p class="lede">Each one changes a single routing setting, sends a few calls, and checks the served model. Results below are what I observed; small samples vary.</p>
 
-<!-- RESULTS -->
-<section class="card">
-<h2 id="resTitle">Results</h2>
-<div class="tally" id="tally"></div>
-<div style="overflow-x:auto"><table><thead><tr><th>#</th><th>Alias</th><th>Headers</th><th>HTTP</th><th>Served model</th><th>Router pick</th><th>Tokens in / out / reasoning</th><th>ms</th><th>Answer</th></tr></thead><tbody id="rows"></tbody></table></div>
-<div class="row"><button class="btn sec" id="dlBtn" disabled>Download recording</button><button class="btn sec" id="clrBtn">Clear</button></div>
-</section>
+  <details class="exp" open><summary><span class="n">01</span><h3>One alias per model</h3><span class="pill ok">Run</span></summary><div class="body">
+    <p>Import the three deployments; each gets its own alias.</p>
+    <div class="tabs"><button class="on">Portal</button><button>Test</button></div>
+    <div class="pane on"><ol><li>Gateway → Models → Import from Foundry: select the three deployments.</li><li>Name the aliases <code>fast</code> (gpt-5-nano), <code>careful</code> (gpt-5-mini), <code>summarize</code> (gpt-5.4-nano). Leave auto selection off.</li></ol></div>
+    <div class="pane"><div class="term"><pre><span class="b">$</span> ask fast "Hi"; ask careful "Hi"; ask summarize "Hi"</pre></div></div>
+    <div class="check"><b>Observed:</b> each alias served its own model. Nano models can return <code>incomplete</code> when reasoning tokens use up <code>max_output_tokens</code>.</div>
+    <div class="row"><button class="btn ghost" data-try="Three aliases">Try in explorer</button></div>
+  </div></details>
 
-<section class="card">
-<h2>What the gateway does (selection order)</h2>
-<ol class="note" style="margin:0;padding-left:18px">
-<li><strong>Conditions</strong> (CEL <code>when</code>) filter which backend models are eligible, e.g. header <code>x-tier == 'premium'</code>.</li>
-<li><strong>Session affinity</strong> and <strong>priority</strong> (lower wins), in the alias's selection order.</li>
-<li><strong>Weight</strong> splits by request count among equal-priority models.</li>
-<li><strong>Failure rules</strong> retry on another backend; without them there is no failover.</li>
-<li><strong>Auto selection</strong> hands the pick to Foundry Model Router (Balanced, Cost, Quality), shown as the router pick.</li>
-</ol>
-</section>
-<p class="note">Recordings are captured from real calls on the author's own Azure subscription. Answers come from small models and can be wrong; this lab is about routing, not advice.</p>
-</main>
+  <details class="exp"><summary><span class="n">02</span><h3>Round robin across three models</h3><span class="pill ok">Run</span></summary><div class="body">
+    <p>One alias, <code>llm-router</code>, with all three models as backends at equal priority and weight.</p>
+    <div class="tabs"><button class="on">Portal</button><button>CLI</button><button>Test</button></div>
+    <div class="pane on"><ol><li>Models → New alias <code>llm-router</code> → add the three backend models.</li><li>Priority 0 and weight 1 on each.</li></ol></div>
+    <div class="pane"><div class="term"><pre><span class="c"># inspect the alias as the gateway sees it</span>
+<span class="b">$</span> az rest --method get --url "$WS/aliases/llm-router?api-version=2026-11-01"</pre></div></div>
+    <div class="pane"><div class="term"><pre><span class="b">$</span> for i in {1..9}; do ask llm-router "Hi"; done</pre></div></div>
+    <div class="check"><b>Observed:</b> 9 calls split 3 / 3 / 3.</div>
+    <div class="row"><button class="btn ghost" data-try="Round robin">Try in explorer</button></div>
+  </div></details>
 
+  <details class="exp"><summary><span class="n">03</span><h3>Priority</h3><span class="pill ok">Run</span></summary><div class="body">
+    <p>Lower number wins. Lower-priority models only serve when higher ones are filtered out or fail (with failure rules).</p>
+    <div class="tabs"><button class="on">Portal</button><button>Test</button></div>
+    <div class="pane on"><ol><li>On <code>llm-router</code>, give gpt-5-mini priority 0 and the others a higher number.</li></ol></div>
+    <div class="pane"><div class="term"><pre><span class="b">$</span> for i in {1..9}; do ask llm-router "Hi"; done</pre></div></div>
+    <div class="check"><b>Observed:</b> 9 of 9 served by gpt-5-mini.</div>
+    <div class="row"><button class="btn ghost" data-try="Priority">Try in explorer</button></div>
+  </div></details>
+
+  <details class="exp"><summary><span class="n">04</span><h3>Weighted split</h3><span class="pill ok">Run</span></summary><div class="body">
+    <p>Weights split by request count, not tokens, among models at the same priority.</p>
+    <div class="tabs"><button class="on">Portal</button><button>Test</button></div>
+    <div class="pane on"><ol><li>Two backends at the same priority, weights 3 and 1.</li><li>Double-check which row gets which weight; the portal rows are easy to mix up.</li></ol></div>
+    <div class="pane"><div class="term"><pre><span class="b">$</span> for i in {1..8}; do ask llm-router "Hi"; done</pre></div></div>
+    <div class="check"><b>Observed:</b> 8 calls split 6 : 2, matching 3 : 1.</div>
+    <div class="row"><button class="btn ghost" data-try="Weights 3:1">Try in explorer</button></div>
+  </div></details>
+
+  <details class="exp"><summary><span class="n">05</span><h3>Header condition</h3><span class="pill ok">Run</span></summary><div class="body">
+    <p>A CEL <code>when</code> condition makes a backend eligible only for some requests. Conditions can read headers, key and JWT claims, but not the prompt.</p>
+    <div class="tabs"><button class="on">Portal</button><button>Test</button></div>
+    <div class="pane on"><ol><li>Alias → <em>Backend models</em> tab → <em>…</em> on a model row → Set condition. (Not under Policies.)</li><li>Example: send premium callers to gpt-5-mini, based on a request header.</li></ol></div>
+    <div class="pane"><div class="term"><pre><span class="b">$</span> ask llm-router "Hi" -H "x-tier: premium"   <span class="c"># header name is an example</span></pre></div></div>
+    <div class="check"><b>Observed:</b> requests with the header went to gpt-5-mini; requests without it went to the other models.</div>
+    <div class="row"><button class="btn ghost" data-try="Header condition">Try in explorer</button></div>
+  </div></details>
+
+  <details class="exp"><summary><span class="n">06</span><h3>Session affinity</h3><span class="pill ok">Run</span></summary><div class="body">
+    <p>A CEL key keeps a conversation on the same backend. Selection order decides whether affinity beats priority.</p>
+    <div class="tabs"><button class="on">Portal</button><button>CLI</button><button>Test</button></div>
+    <div class="pane on"><ol><li>Edit alias → Session affinity → key expression on a <code>session-id</code> header.</li><li>Selection order: affinity first, then priority. Save, then confirm with a GET; my first portal save didn't stick.</li></ol></div>
+    <div class="pane"><div class="term"><pre><span class="c"># excerpt of the alias properties</span>
+"sessionBackendPreference": { "key": "@cel('session-id' in request.headers ? request.headers['session-id'][0] : '')" },
+"selectionOrder": ["sessionBackendPreference", "priority"]</pre></div></div>
+    <div class="pane"><div class="term"><pre><span class="b">$</span> for s in alpha bravo charlie; do for i in 1 2 3; do ask llm-router "Hi" -H "session-id: $s"; done; done</pre></div></div>
+    <div class="check"><b>Observed:</b> alpha always gpt-5.4-nano, bravo always gpt-5-nano, charlie always gpt-5-mini; calls without a session rotated.</div>
+    <div class="row"><button class="btn ghost" data-try="Affinity alpha">Try in explorer</button></div>
+  </div></details>
+
+  <details class="exp"><summary><span class="n">07</span><h3>Auto model selection</h3><span class="pill ok">Run</span></summary><div class="body">
+    <p>The gateway hands the choice to Foundry Model Router (preview). The pick shows in <code>x-ms-model-router-model</code>.</p>
+    <div class="tabs"><button class="on">Portal</button><button>Test</button></div>
+    <div class="pane on"><ol><li>New alias <code>auto</code> with gpt-5-nano and gpt-5-mini; turn on auto selection.</li><li>Run the same easy and hard prompts under each objective: Balanced, Cost, Quality.</li></ol></div>
+    <div class="pane"><div class="term"><pre><span class="b">$</span> ask auto "Say hi in five words."
+<span class="b">$</span> ask auto "Deductible 1,000, 80% coinsurance, loss 6,500: insurer pays?"</pre></div></div>
+    <div class="check"><b>Observed:</b> Balanced and Quality picked gpt-5-mini and solved the hard prompt. Cost picked gpt-5-nano every time; 2 of 3 runs ended <code>incomplete</code> after spending the token budget on reasoning.</div>
+    <div class="row"><button class="btn ghost" data-try="Auto (hard)">Try in explorer</button></div>
+  </div></details>
+
+  <details class="exp"><summary><span class="n">08</span><h3>Failover</h3><span class="pill">Not run</span></summary><div class="body">
+    <p>Without failure rules the gateway does not retry another backend. Skipped for now; it needs failure rules and a way to make one backend fail (for example a tiny-capacity deployment).</p>
+    <div class="check warnbox"><b>Takeaway:</b> priority and weight alone are not resilience. Add failure rules before relying on a backup model.</div>
+  </div></details>
+</div></section>
+<section class="blk" id="explorer"><div class="wrap">
+  <h2>Explorer</h2>
+  <p class="lede">Replay recorded runs, or (author only) send live calls through a local proxy.</p>
+  <div class="seg"><button id="tabReplay" class="on">Replay</button><button id="tabLive">Live (author only)</button></div>
+
+  <div id="replay" class="card" style="margin-top:14px">
+    <div class="fgrid" style="margin-top:0">
+      <div><label for="recSel">Recording</label><select id="recSel"><option value="">Loading list…</option></select></div>
+      <div><label for="recFile">Or open a recording file (.json)</label><input id="recFile" type="file" accept="application/json"></div>
+      <div><label for="speed">Speed</label><select id="speed"><option value="1">Original timing</option><option value="4">4x</option><option value="0">Instant</option></select></div>
+    </div>
+    <div class="row"><button class="btn" id="playBtn" disabled>Play</button><span class="note" id="recInfo"></span></div>
+  </div>
+
+  <div id="live" class="card hide" style="margin-top:14px">
+    <p class="note" style="margin-top:0">Runs only on the author's machine: start <code>proxy/ailab_proxy.py</code> (uses your own <code>az login</code>; no token is typed here or stored). Use Chrome or Edge, and allow the local network prompt if shown.</p>
+    <div class="chips" id="presets"></div>
+    <div class="fgrid">
+      <div><label for="proxy">Proxy URL</label><input id="proxy" value="http://127.0.0.1:8787/"></div>
+      <div><label for="alias">Alias (model field)</label><input id="alias" value="llm-router" list="aliases">
+        <datalist id="aliases"><option>fast</option><option>careful</option><option>summarize</option><option>llm-router</option><option>auto</option></datalist></div>
+      <div><label for="repeat">Repeat</label><input id="repeat" type="number" min="1" max="20" value="3"></div>
+      <div><label for="maxTok">max_output_tokens</label><input id="maxTok" type="number" min="16" max="4000" value="800"></div>
+    </div>
+    <div class="fgrid">
+      <div><label for="prompt">Prompt</label><textarea id="prompt">In one sentence, what does a home insurance deductible mean for a Waterdown Mutual customer?</textarea></div>
+      <div><label for="hdrs">Extra headers (one per line, name: value)</label><textarea id="hdrs" placeholder="x-tier: premium&#10;session-id: alpha"></textarea></div>
+    </div>
+    <div class="fgrid">
+      <div><label for="label">Run label (saved in the recording)</label><input id="label" placeholder="e.g. Weights 3:1 on llm-router"></div>
+      <div><label for="cfgNote">Gateway config at the time</label><input id="cfgNote" placeholder="e.g. nano w3, mini w1"></div>
+    </div>
+    <div class="row"><button class="btn" id="runBtn">Send</button><button class="btn ghost" id="healthBtn">Check proxy</button><span class="note" id="liveInfo"></span></div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h3 id="resTitle" style="margin:0 0 10px">Results</h3>
+    <div class="tally" id="tally"><span class="note">No calls yet.</span></div>
+    <div style="overflow-x:auto"><table><thead><tr><th>#</th><th>Alias</th><th>Headers</th><th>HTTP</th><th>Served model</th><th>Router pick</th><th>Tokens in / out / reasoning</th><th>ms</th><th>Answer</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div class="row"><button class="btn ghost" id="dlBtn" disabled>Download recording</button><button class="btn ghost" id="clrBtn">Clear</button></div>
+  </div>
+</div></section>
+
+<section class="blk" id="how"><div class="wrap">
+  <h2>How the gateway selects a model</h2>
+  <ol class="path">
+    <li><div><b>Conditions</b><span>CEL <code>when</code> rules filter which backends are eligible for this request.</span></div></li>
+    <li><div><b>Session affinity and priority</b><span>Applied in the alias's selection order; lower priority number wins.</span></div></li>
+    <li><div><b>Weight</b><span>Splits requests by count among equal-priority backends.</span></div></li>
+    <li><div><b>Failure rules</b><span>Retry on another backend. Without them, there is no failover.</span></div></li>
+    <li><div><b>Auto selection</b><span>Optional: Foundry Model Router picks per prompt, by objective (Balanced, Cost, Quality).</span></div></li>
+  </ol>
+</div></section>
+
+<footer><div class="wrap">
+  <div>Recordings come from real calls on the author's own Azure subscription. Small-model answers can be wrong; this lab is about routing, not insurance advice.</div>
+  <div><a href="../">AI Labs</a> · <a href="/">Main site</a></div>
+</div></footer>
+<script>
+document.querySelectorAll("details.exp").forEach(d=>{const bs=[...d.querySelectorAll(".tabs button")],ps=[...d.querySelectorAll(".pane")];
+  bs.forEach((b,i)=>b.onclick=()=>{bs.forEach(x=>x.classList.remove("on"));ps.forEach(x=>x.classList.remove("on"));b.classList.add("on");ps[i].classList.add("on");});});
+document.querySelectorAll("[data-try]").forEach(b=>b.onclick=()=>{document.getElementById("tabLive").click();
+  const chip=[...document.querySelectorAll("#presets button")].find(x=>x.textContent===b.dataset.try);if(chip)chip.click();
+  document.getElementById("explorer").scrollIntoView();});
+</script>
 <script>
 (function(){
   const $=id=>document.getElementById(id);
