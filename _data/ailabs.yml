@@ -2,9 +2,13 @@
 # Add a lab by adding an entry under labs. Fields:
 #   id, key, title, summary, topic (one of topics[].id; add a topic above for a new area), status (live|next|planned),
 #   access (free|premium), level, url (only when a detail page exists), learn (bullets for the details panel)
+# Topic fields: id, name, icon, tagline (card text), summary (topic page), url, status (live|planned)
 topics:
   - id: ai-gateway
     name: AI Gateway
+    icon: "⇄"
+    tagline: Route, secure and observe every model, tool and agent call through one governed gateway.
+    status: live
     summary: One governed gateway in front of every model, tool and agent. Routing, identity, policy and observability for Waterdown Mutual.
     url: /ailabs/ai-gateway/
 

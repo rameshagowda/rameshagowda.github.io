@@ -1,0 +1,15 @@
+{%- comment -%} Topic cards: one per topic, each opening its topic page. {%- endcomment -%}
+<div class="grid topic-grid">
+  {% for t in site.data.ailabs.topics %}
+  {%- assign tl = site.data.ailabs.labs | where: "topic", t.id -%}
+  {%- assign tlive = tl | where: "status", "live" -%}
+  <a class="card topic-card" href="{{ t.url | default: '/ailabs/' | relative_url }}">
+    <div class="tc-top"><span class="tc-ico">{{ t.icon | default: "◆" }}</span>{% if t.status == 'live' %}<span class="pill ok">Open</span>{% else %}<span class="pill">Coming</span>{% endif %}</div>
+    <h3>{{ t.name }}</h3>
+    <p>{{ t.tagline | default: t.summary }}</p>
+    <ul class="tc-labs">{% for l in tl %}<li><span>{{ l.key }}</span>{{ l.title }}{% if l.status == 'live' %}<i class="ok">●</i>{% endif %}</li>{% endfor %}</ul>
+    <div class="foot"><span class="note">{{ tl.size }} labs · {{ tlive.size }} available</span><span class="go">Explore topic →</span></div>
+  </a>
+  {% endfor %}
+  <div class="card topic-card ghost-card"><div class="tc-top"><span class="tc-ico">＋</span></div><h3>More topics coming</h3><p>Each new topic arrives with its own architecture, design and labs.</p></div>
+</div>

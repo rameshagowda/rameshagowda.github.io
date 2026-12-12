@@ -1,0 +1,42 @@
+<figure class="diagram" aria-label="AI Gateway architecture diagram">
+<svg viewBox="0 0 1100 520" role="img" aria-labelledby="ga-t">
+  <title id="ga-t">Callers send every request to one AI Gateway. Its model, tool and agent routers forward to models, MCP servers and agents. Policies apply to every call and telemetry goes to monitoring.</title>
+  <defs><marker id="ga-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="d-head" d="M0 0L10 5L0 10z"/></marker></defs>
+  <text class="d-k" x="20" y="22">CALLERS</text>
+  <rect class="d-box" x="20" y="40" width="200" height="90" rx="12"/><text class="d-t" x="40" y="78">💬 Customer apps</text><text class="d-s" x="40" y="102">Web chat, agent desktop</text>
+  <rect class="d-box" x="20" y="175" width="200" height="90" rx="12"/><text class="d-t" x="40" y="213">🤖 Agents</text><text class="d-s" x="40" y="237">Coordinator, specialists</text>
+  <rect class="d-box" x="20" y="310" width="200" height="90" rx="12"/><text class="d-t" x="40" y="348">⌨ Developers</text><text class="d-s" x="40" y="372">Terminal, lab explorer</text>
+
+  <rect class="d-gw" x="290" y="30" width="520" height="460" rx="20"/>
+  <text class="d-k" x="312" y="60">PLATFORM LAYER</text><text class="d-h" x="312" y="84">AI Gateway · one endpoint</text>
+  <rect class="d-pol" x="312" y="104" width="262" height="296" rx="12"/>
+  <text class="d-k" x="328" y="130">1 · POLICIES ON EVERY CALL</text>
+  <rect class="d-box" x="328" y="146" width="230" height="34" rx="17"/><text class="d-s" x="346" y="168">🔑 Entra identity per caller</text>
+  <rect class="d-box" x="328" y="188" width="230" height="34" rx="17"/><text class="d-s" x="346" y="210">⏱ Token and request limits</text>
+  <rect class="d-box" x="328" y="230" width="230" height="34" rx="17"/><text class="d-s" x="346" y="252">🛡 Content safety</text>
+  <rect class="d-box" x="328" y="272" width="230" height="34" rx="17"/><text class="d-s" x="346" y="294">✋ Allow / block lists</text>
+  <rect class="d-box" x="328" y="314" width="230" height="34" rx="17"/><text class="d-s" x="346" y="336">↻ Failure rules</text>
+  <rect class="d-box" x="328" y="356" width="230" height="34" rx="17"/><text class="d-s" x="346" y="378">📜 Audit</text>
+  <rect class="d-r" x="600" y="40" width="190" height="90" rx="12"/><text class="d-k" x="616" y="62">2 · ROUTE</text><text class="d-t" x="616" y="86">Model router</text><text class="d-s" x="616" y="110">aliases, weights, conditions</text>
+  <rect class="d-r" x="600" y="175" width="190" height="90" rx="12"/><text class="d-k" x="616" y="197">2 · ROUTE</text><text class="d-t" x="616" y="221">Tool router</text><text class="d-s" x="616" y="245">one MCP endpoint</text>
+  <rect class="d-r" x="600" y="310" width="190" height="90" rx="12"/><text class="d-k" x="616" y="332">2 · ROUTE</text><text class="d-t" x="616" y="356">Agent router</text><text class="d-s" x="616" y="380">agents behind one door</text>
+  <path class="d-a" d="M574 180 Q588 180 588 130 V85 H598" marker-end="url(#ga-ar)"/>
+  <path class="d-a" d="M574 220 H598" marker-end="url(#ga-ar)"/>
+  <path class="d-a" d="M574 260 Q588 260 588 310 V355 H598" marker-end="url(#ga-ar)"/>
+  <rect class="d-soft" x="312" y="414" width="478" height="60" rx="12"/>
+  <text class="d-k" x="328" y="438">3 · OBSERVE</text><text class="d-s" x="328" y="460">Traces, tokens and cost per caller and model  →  Application Insights</text>
+
+  <text class="d-k" x="880" y="22">BACKENDS</text>
+  <rect class="d-box" x="880" y="40" width="200" height="90" rx="12"/><text class="d-t" x="900" y="78">🧠 Models</text><text class="d-s" x="900" y="102">Foundry: nano, mini, 5.4-nano</text>
+  <rect class="d-box" x="880" y="175" width="200" height="90" rx="12"/><text class="d-t" x="900" y="213">🧰 MCP servers</text><text class="d-s" x="900" y="237">Policy, claims, service</text>
+  <rect class="d-box" x="880" y="310" width="200" height="90" rx="12"/><text class="d-t" x="900" y="348">🤖 Specialist agents</text><text class="d-s" x="900" y="372">Policy, claims, service</text>
+
+  <path class="d-a" d="M220 85 Q255 85 255 150 V200 H310" marker-end="url(#ga-ar)"/>
+  <path class="d-a" d="M220 220 H310" marker-end="url(#ga-ar)"/>
+  <path class="d-a" d="M220 355 Q255 355 255 290 V240 H310" marker-end="url(#ga-ar)"/>
+  <path class="d-a" d="M790 85 H878" marker-end="url(#ga-ar)"/>
+  <path class="d-a" d="M790 220 H878" marker-end="url(#ga-ar)"/>
+  <path class="d-a" d="M790 355 H878" marker-end="url(#ga-ar)"/>
+</svg>
+<figcaption class="cap">Read left to right: every call enters the gateway, passes the same policies, is routed to a model, tool or agent, and is traced. Callers never reach a backend directly.</figcaption>
+</figure>

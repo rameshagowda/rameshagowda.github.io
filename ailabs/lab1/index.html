@@ -151,6 +151,8 @@ description: How Azure AI Gateway picks a model. Aliases, weights, priority, con
 
 <section class="blk" id="how"><div class="wrap">
   <h2>How the gateway selects a model</h2>
+  {% include ailabs/diagrams/model-routing.html %}
+  <div style="height:16px"></div>
   <ol class="path">
     <li><div><b>Conditions</b><span>CEL <code>when</code> rules filter which backends are eligible for this request.</span></div></li>
     <li><div><b>Session affinity and priority</b><span>Applied in the alias's selection order; lower priority number wins.</span></div></li>
