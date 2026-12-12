@@ -1,6 +1,6 @@
 <!-- AI Labs: sidebar highlight and card styles. Loaded by the Chirpy theme's head hook. -->
 <style>
-  #sidebar .nav-link[href$="/ai-labs/"] {
+  #sidebar .nav-link[href$="/ai-labs/"], #sidebar .nav-link[href$="/ailabs/"] {
     position: relative;
     background: linear-gradient(135deg, #2f80ed, #7b61ff);
     color: #fff !important;
@@ -8,9 +8,9 @@
     box-shadow: 0 4px 14px rgba(91, 97, 255, 0.35);
     animation: ailab-glow 2.8s ease-in-out infinite;
   }
-  #sidebar .nav-link[href$="/ai-labs/"] i,
-  #sidebar .nav-link[href$="/ai-labs/"] span { color: #fff !important; opacity: 1 !important; }
-  #sidebar .nav-link[href$="/ai-labs/"]::after {
+  #sidebar .nav-link[href$="/ai-labs/"] i, #sidebar .nav-link[href$="/ailabs/"] i,
+  #sidebar .nav-link[href$="/ai-labs/"] span, #sidebar .nav-link[href$="/ailabs/"] span { color: #fff !important; opacity: 1 !important; }
+  #sidebar .nav-link[href$="/ai-labs/"]::after, #sidebar .nav-link[href$="/ailabs/"]::after {
     content: "NEW";
     margin-left: 0.6rem;
     padding: 0.05rem 0.45rem;
@@ -25,7 +25,7 @@
     0%, 100% { box-shadow: 0 4px 14px rgba(91, 97, 255, 0.30); }
     50%      { box-shadow: 0 4px 22px rgba(91, 97, 255, 0.60); }
   }
-  @media (prefers-reduced-motion: reduce) { #sidebar .nav-link[href$="/ai-labs/"] { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { #sidebar .nav-link[href$="/ai-labs/"], #sidebar .nav-link[href$="/ailabs/"] { animation: none; } }
 
   .ailab-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; margin: 1.25rem 0; }
   .ailab-card {
@@ -43,3 +43,10 @@
   .ailab-card .ailab-s.next { color: #2f80ed; }
   .ailab-card.soon { opacity: .7; }
 </style>
+<script>
+  /* Point the AI Labs tab straight at /ailabs/ (the /ai-labs/ tab page stays as a redirect fallback). */
+  document.addEventListener("DOMContentLoaded", function () {
+    var a = document.querySelector('#sidebar .nav-link[href$="/ai-labs/"], #sidebar .nav-link[href$="/ailabs/"]');
+    if (a) a.setAttribute("href", "{{ '/ailabs/' | relative_url }}");
+  });
+</script>
