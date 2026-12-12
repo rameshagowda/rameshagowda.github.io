@@ -9,6 +9,7 @@
     <a href="{{ '/ailabs/' | relative_url }}">All labs</a>
     {% for l in site.data.ailabs.labs %}{% if l.url %}<a href="{{ l.url | relative_url }}">{{ l.key }}</a>{% endif %}{% endfor %}
     <a href="{{ '/about/' | relative_url }}">About</a>
+    <a href="{{ cfg.github.url }}" target="_blank" rel="noopener">{{ cfg.github.label }} ↗</a>
   </div>
   <p class="fine">Personal learning projects. Fictional company, synthetic data, no employer systems or branding.</p>
 </div></footer>

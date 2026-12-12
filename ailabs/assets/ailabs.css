@@ -112,3 +112,12 @@ footer .wrap{flex-direction:column;gap:14px}
 .foot-home img{border-radius:50%;object-fit:cover}.foot-home div{flex:1;min-width:200px}.foot-home b{display:block;color:var(--txt)}.foot-home span{font-size:13px}
 .foot-links{display:flex;gap:16px;flex-wrap:wrap}.fine{margin:0;font-size:12.5px}
 #cards{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+
+.gh-btn{display:inline-flex;align-items:center;gap:6px;color:var(--txt)!important;border:1px solid var(--line);border-radius:99px;padding:6px 12px;font:600 13px inherit;text-decoration:none!important}
+.gh-btn:hover{border-color:var(--acc)}
+@media (max-width:760px){.gh-btn span,.mode{display:none}}
+/* architecture -> design -> engineering */
+.ade{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;position:relative}
+.ade .card{position:relative}.ade .step{font:700 12px/1 ui-monospace,monospace;color:var(--acc);letter-spacing:.08em}
+.ade h3{margin:6px 0}.ade .card:not(:last-child)::after{content:"→";position:absolute;right:-13px;top:50%;transform:translateY(-50%);font-weight:700;color:var(--acc2);z-index:1}
+@media (max-width:760px){.ade{grid-template-columns:1fr}.ade .card::after{display:none}}
