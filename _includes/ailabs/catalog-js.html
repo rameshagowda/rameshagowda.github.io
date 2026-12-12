@@ -1,0 +1,32 @@
+<div class="drawer" id="drawer" aria-hidden="true"><div class="scrim" data-close></div>
+  <aside class="panel" role="dialog" aria-modal="true" aria-labelledby="dTitle"><button class="x" data-close aria-label="Close">×</button><div id="dBody"></div></aside>
+</div>
+<script id="labData" type="application/json">{{ site.data.ailabs | jsonify }}</script>
+<script>
+(function(){
+  var data=JSON.parse(document.getElementById("labData").textContent),cards=[].slice.call(document.querySelectorAll(".lab-card"));
+  var groups=[].slice.call(document.querySelectorAll("[data-group]")),fbtn=[].slice.call(document.querySelectorAll("#filters button")),qi=document.getElementById("q");
+  var topic="all",q="";
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function apply(){var shown=0;cards.forEach(function(c){var ok=(topic==="all"||c.dataset.topic===topic)&&(!q||c.dataset.text.indexOf(q)>=0);c.classList.toggle("hide",!ok);if(ok)shown++;});
+    groups.forEach(function(g){g.classList.toggle("hide",!g.querySelector(".lab-card:not(.hide)"));});
+    var e=document.getElementById("empty");if(e)e.classList.toggle("hide",shown>0);
+    fbtn.forEach(function(b){b.classList.toggle("on",b.dataset.topic===topic);});}
+  fbtn.forEach(function(b){b.onclick=function(){topic=b.dataset.topic;history.replaceState(null,"",topic==="all"?location.pathname:"#topic="+topic);apply();};});
+  if(qi)qi.oninput=function(e){q=e.target.value.trim().toLowerCase();apply();};
+  var m=location.hash.match(/topic=([\w-]+)/);if(m&&fbtn.length){topic=m[1];apply();var l=document.getElementById("labs");if(l)l.scrollIntoView();}
+  var dr=document.getElementById("drawer");
+  function open(id){var l=data.labs.filter(function(x){return x.id===id;})[0];if(!l)return;var t=data.topics.filter(function(x){return x.id===l.topic;})[0]||{};
+    var st={live:"Available",next:"Up next",planned:"Planned"}[l.status]||l.status;
+    document.getElementById("dBody").innerHTML='<span class="eyebrow">'+esc(l.key)+' · '+esc(t.name)+'</span><h3 id="dTitle">'+esc(l.title)+'</h3><p>'+esc(l.summary)+'</p>'+
+      (l.learn?'<h4>What it covers</h4><ul>'+l.learn.map(function(x){return"<li>"+esc(x)+"</li>";}).join("")+"</ul>":"")+
+      '<p class="note">Status: '+esc(st)+(l.level?' · Level: '+esc(l.level):'')+'</p>'+
+      (t.url?'<p><a class="btn ghost" href="'+esc(t.url)+'">See the '+esc(t.name)+' design →</a></p>':'');
+    dr.classList.add("on");dr.setAttribute("aria-hidden","false");dr.querySelector(".x").focus();}
+  function close(){dr.classList.remove("on");dr.setAttribute("aria-hidden","true");}
+  [].forEach.call(dr.querySelectorAll("[data-close]"),function(e){e.onclick=close;});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")close();});
+  cards.forEach(function(c){function go(){if(c.dataset.url)location.href=c.dataset.url;else open(c.dataset.id);}
+    c.onclick=go;c.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();go();}};});
+})();
+</script>
