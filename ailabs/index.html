@@ -30,26 +30,22 @@ description: Hands-on AI platform labs. Models, tools and agents behind one gove
 </div></section>
 
 <section class="blk" id="labs"><div class="wrap">
-  <h2 id="topics">Labs by topic</h2>
-  <p class="lede">Pick a topic, then open a lab. Available labs open their full walkthrough; upcoming ones show what they will cover.</p>
+  <h2 id="topics">Topics and labs</h2>
+  <p class="lede">Each topic starts with its architecture and design, then a set of hands-on labs that engineer it.</p>
   <div class="filters" id="filters">
     <button class="on" data-topic="all">All<span class="ct">{{ labs.size }}</span></button>
     {% for t in topics %}{% assign n = labs | where: "topic", t.id %}<button data-topic="{{ t.id }}">{{ t.name }}<span class="ct">{{ n.size }}</span></button>{% endfor %}
     <input id="q" type="search" placeholder="Search labs" aria-label="Search labs">
   </div>
-  <div class="grid" id="cards">
-    {% for l in labs %}{% assign t = topics | where: "id", l.topic | first %}
-    <article class="card lab-card" tabindex="0" data-id="{{ l.id }}" data-topic="{{ l.topic }}" data-text="{{ l.key | append: ' ' | append: l.title | append: ' ' | append: l.summary | append: ' ' | append: t.name | downcase | escape }}"{% if l.url %} data-url="{{ l.url | relative_url }}"{% endif %}>
-      <div class="meta"><span>{{ l.key }}</span><span>{{ t.name }}</span></div>
-      <h3>{{ l.title }}</h3>
-      <p>{{ l.summary }}</p>
-      <div class="foot">
-        <span>{% case l.status %}{% when 'live' %}<span class="pill ok">Available</span>{% when 'next' %}<span class="pill next">Up next</span>{% else %}<span class="pill">Planned</span>{% endcase %}{% if l.access == 'premium' %}<span class="pill prem">Premium</span>{% endif %}</span>
-        <span class="go">{% if l.url %}Open lab →{% else %}Details →{% endif %}</span>
-      </div>
-    </article>
-    {% endfor %}
+  {% for t in topics %}
+  <div class="topic-group" data-group="{{ t.id }}">
+    <div class="topic-head card">
+      <div><span class="eyebrow">Topic</span><h3>{{ t.name }}</h3><p>{{ t.summary }}</p></div>
+      {% if t.url %}<a class="btn" href="{{ t.url | relative_url }}">Architecture and design →</a>{% endif %}
+    </div>
+    {% include ailabs/lab-cards.html topic=t.id %}
   </div>
+  {% endfor %}
   <p class="empty hide" id="empty">No labs match. Try another topic or search.</p>
 </div></section>
 
@@ -62,33 +58,4 @@ description: Hands-on AI platform labs. Models, tools and agents behind one gove
   </div>
 </div></section>
 
-<div class="drawer" id="drawer" aria-hidden="true"><div class="scrim" data-close></div>
-  <aside class="panel" role="dialog" aria-modal="true" aria-labelledby="dTitle"><button class="x" data-close aria-label="Close">×</button><div id="dBody"></div></aside>
-</div>
-
-<script id="labData" type="application/json">{{ site.data.ailabs | jsonify }}</script>
-<script>
-(function(){
-  var data=JSON.parse(document.getElementById("labData").textContent),cards=[].slice.call(document.querySelectorAll(".lab-card"));
-  var topic="all",q="";
-  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
-  function apply(){var shown=0;cards.forEach(function(c){var ok=(topic==="all"||c.dataset.topic===topic)&&(!q||c.dataset.text.indexOf(q)>=0);c.classList.toggle("hide",!ok);if(ok)shown++;});
-    document.getElementById("empty").classList.toggle("hide",shown>0);
-    [].forEach.call(document.querySelectorAll("#filters button"),function(b){b.classList.toggle("on",b.dataset.topic===topic);});}
-  [].forEach.call(document.querySelectorAll("#filters button"),function(b){b.onclick=function(){topic=b.dataset.topic;history.replaceState(null,"",topic==="all"?location.pathname:"#topic="+topic);apply();};});
-  document.getElementById("q").oninput=function(e){q=e.target.value.trim().toLowerCase();apply();};
-  var m=location.hash.match(/topic=([\w-]+)/);if(m){topic=m[1];apply();document.getElementById("labs").scrollIntoView();}
-  var dr=document.getElementById("drawer");
-  function open(id){var l=data.labs.filter(function(x){return x.id===id;})[0];if(!l)return;var t=data.topics.filter(function(x){return x.id===l.topic;})[0]||{};
-    var st={live:"Available",next:"Up next",planned:"Planned"}[l.status]||l.status;
-    document.getElementById("dBody").innerHTML='<span class="eyebrow">'+esc(l.key)+' · '+esc(t.name)+'</span><h3 id="dTitle">'+esc(l.title)+'</h3><p>'+esc(l.summary)+'</p>'+
-      (l.learn?'<h4>What it covers</h4><ul>'+l.learn.map(function(x){return"<li>"+esc(x)+"</li>";}).join("")+"</ul>":"")+
-      '<p class="note">Status: '+esc(st)+(l.level?' · Level: '+esc(l.level):'')+'</p>';
-    dr.classList.add("on");dr.setAttribute("aria-hidden","false");dr.querySelector(".x").focus();}
-  function close(){dr.classList.remove("on");dr.setAttribute("aria-hidden","true");}
-  [].forEach.call(dr.querySelectorAll("[data-close]"),function(e){e.onclick=close;});
-  document.addEventListener("keydown",function(e){if(e.key==="Escape")close();});
-  cards.forEach(function(c){function go(){if(c.dataset.url)location.href=c.dataset.url;else open(c.dataset.id);}
-    c.onclick=go;c.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();go();}};});
-})();
-</script>
+{% include ailabs/catalog-js.html %}

@@ -1,23 +1,19 @@
 # AI Labs catalog: the single source for the /ailabs/ landing page and the pinned post.
 # Add a lab by adding an entry under labs. Fields:
-#   id, key, title, summary, topic (one of topics[].id), status (live|next|planned),
+#   id, key, title, summary, topic (one of topics[].id; add a topic above for a new area), status (live|next|planned),
 #   access (free|premium), level, url (only when a detail page exists), learn (bullets for the details panel)
 topics:
-  - id: routing
-    name: Gateway and routing
-  - id: tools
-    name: Tools and MCP
-  - id: agents
-    name: Agents
-  - id: governance
-    name: Governance and safety
+  - id: ai-gateway
+    name: AI Gateway
+    summary: One governed gateway in front of every model, tool and agent. Routing, identity, policy and observability for Waterdown Mutual.
+    url: /ailabs/ai-gateway/
 
 labs:
   - id: lab1a
     key: Lab 1a
     title: Model router
     summary: How an AI gateway picks a model. Aliases, weights, priority, header conditions, session affinity and auto selection.
-    topic: routing
+    topic: ai-gateway
     status: live
     access: free
     level: Intermediate
@@ -30,7 +26,7 @@ labs:
     key: Lab 1b
     title: MCP tool router
     summary: One governed MCP endpoint for policy, claims and service tools, with allow and block lists.
-    topic: tools
+    topic: ai-gateway
     status: next
     access: free
     level: Intermediate
@@ -42,7 +38,7 @@ labs:
     key: Lab 1c
     title: Agent router
     summary: Coordinator and specialist agents, with every model and tool call governed by the gateway.
-    topic: agents
+    topic: ai-gateway
     status: planned
     access: free
     level: Advanced
@@ -50,11 +46,11 @@ labs:
       - Coordinator plus policy, claims and service agents
       - Agents call models and tools only through the gateway
       - End-to-end traces across agents
-  - id: lab2
-    key: Lab 2
-    title: Governance baseline
+  - id: lab1d
+    key: Lab 1d
+    title: Governance
     summary: Token limits, per-caller identity, content safety, tracing and cost attribution.
-    topic: governance
+    topic: ai-gateway
     status: planned
     access: free
     level: Intermediate

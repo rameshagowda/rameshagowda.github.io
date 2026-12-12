@@ -22,7 +22,9 @@
 <body>
 {% include ailabs/header.html %}
 {% if lab %}
-<div class="crumbs wrap"><a href="{{ '/ailabs/' | relative_url }}">AI Labs</a> <span>/</span> {% assign t = site.data.ailabs.topics | where: "id", lab.topic | first %}<a href="{{ '/ailabs/' | relative_url }}#topic={{ lab.topic }}">{{ t.name }}</a> <span>/</span> <b>{{ lab.key }}</b></div>
+<div class="crumbs wrap"><a href="{{ '/ailabs/' | relative_url }}">AI Labs</a> <span>/</span> {% assign t = site.data.ailabs.topics | where: "id", lab.topic | first %}<a href="{{ t.url | default: '/ailabs/' | relative_url }}">{{ t.name }}</a> <span>/</span> <b>{{ lab.key }}</b></div>
+{% elsif page.topic %}{% assign t = site.data.ailabs.topics | where: "id", page.topic | first %}
+<div class="crumbs wrap"><a href="{{ '/ailabs/' | relative_url }}">AI Labs</a> <span>/</span> <b>{{ t.name }}</b></div>
 {% endif %}
 <main>
 {{ content }}

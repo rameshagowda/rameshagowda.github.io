@@ -121,3 +121,21 @@ footer .wrap{flex-direction:column;gap:14px}
 .ade .card{position:relative}.ade .step{font:700 12px/1 ui-monospace,monospace;color:var(--acc);letter-spacing:.08em}
 .ade h3{margin:6px 0}.ade .card:not(:last-child)::after{content:"→";position:absolute;right:-13px;top:50%;transform:translateY(-50%);font-weight:700;color:var(--acc2);z-index:1}
 @media (max-width:760px){.ade{grid-template-columns:1fr}.ade .card::after{display:none}}
+.topic-group{margin-bottom:26px}
+.topic-head{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 10%,var(--card)),color-mix(in srgb,var(--acc2) 10%,var(--card)))}
+.topic-head h3{margin:8px 0 4px;font-size:21px}.topic-head p{margin:0;color:var(--mut);max-width:680px}
+.lab-grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+/* architecture diagram */
+.arch{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:16px;align-items:stretch}
+.arch .col{display:flex;flex-direction:column;gap:10px;justify-content:center}
+.arch .box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px}
+.arch .box b{display:block;font-size:14.5px}.arch .box span{color:var(--mut);font-size:13px}
+.arch .gw{border:2px solid var(--acc);border-radius:16px;padding:16px;background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 10%,var(--card)),color-mix(in srgb,var(--acc2) 12%,var(--card)));display:flex;flex-direction:column;gap:10px}
+.arch .gw>h4{margin:0;font-size:16px}.arch .gw .routers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.arch .gw .routers .box{text-align:center;border-color:color-mix(in srgb,var(--acc) 40%,var(--line))}
+.arch .gw .policy{display:flex;flex-wrap:wrap;gap:6px}.arch .gw .policy span{font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--bg2);border:1px solid var(--line)}
+.arch .flow{display:flex;align-items:center;justify-content:center;color:var(--acc2);font-weight:800}
+.arch-foot{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+@media (max-width:860px){.arch,.arch-foot{grid-template-columns:1fr}.arch .gw .routers{grid-template-columns:1fr}}
+table.spec{font-size:14px}table.spec td:first-child{font-weight:600;white-space:nowrap}
+.arch-foot .box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}.arch-foot b{display:block}.arch-foot span{color:var(--mut);font-size:13px}

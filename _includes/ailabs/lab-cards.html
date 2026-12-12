@@ -1,0 +1,16 @@
+{%- comment -%} Lab cards for one topic. Usage: include ailabs/lab-cards.html topic="ai-gateway" {%- endcomment -%}
+{%- assign t = site.data.ailabs.topics | where: "id", include.topic | first -%}
+{%- assign labs = site.data.ailabs.labs | where: "topic", include.topic -%}
+<div class="grid lab-grid">
+  {% for l in labs %}
+  <article class="card lab-card" tabindex="0" data-id="{{ l.id }}" data-topic="{{ l.topic }}" data-text="{{ l.key | append: ' ' | append: l.title | append: ' ' | append: l.summary | append: ' ' | append: t.name | downcase | escape }}"{% if l.url %} data-url="{{ l.url | relative_url }}"{% endif %}>
+    <div class="meta"><span>{{ l.key }}</span><span>{{ l.level }}</span></div>
+    <h3>{{ l.title }}</h3>
+    <p>{{ l.summary }}</p>
+    <div class="foot">
+      <span>{% case l.status %}{% when 'live' %}<span class="pill ok">Available</span>{% when 'next' %}<span class="pill next">Up next</span>{% else %}<span class="pill">Planned</span>{% endcase %}{% if l.access == 'premium' %}<span class="pill prem">Premium</span>{% endif %}</span>
+      <span class="go">{% if l.url %}Open lab →{% else %}Details →{% endif %}</span>
+    </div>
+  </article>
+  {% endfor %}
+</div>
