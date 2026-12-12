@@ -1,0 +1,63 @@
+{
+  "schema": "ailabs.lab1.model-router/v1",
+  "recordedAt": "2026-12-12T22:21:01+00:00",
+  "mode": "live",
+  "label": "Affinity alpha",
+  "gatewayConfig": "llm-router, affinity on session-id",
+  "calls": [
+    {
+      "alias": "llm-router",
+      "headers": {
+        "session-id": "alpha"
+      },
+      "prompt": "In one sentence, what does a home insurance deductible mean for a Waterdown Mutual customer?",
+      "maxOutputTokens": 800,
+      "offsetMs": 0,
+      "status": 200,
+      "served": "gpt-5.4-nano-2026-03-17",
+      "routerPick": null,
+      "ms": 5529,
+      "respStatus": "completed",
+      "answer": "For a Waterdown Mutual customer, a home insurance deductible is the amount you must pay out of pocket toward a covered claim before the insurance coverage starts.",
+      "tin": 24,
+      "tout": 34,
+      "treason": 0
+    },
+    {
+      "alias": "llm-router",
+      "headers": {
+        "session-id": "alpha"
+      },
+      "prompt": "In one sentence, what does a home insurance deductible mean for a Waterdown Mutual customer?",
+      "maxOutputTokens": 800,
+      "offsetMs": 5530,
+      "status": 200,
+      "served": "gpt-5.4-nano-2026-03-17",
+      "routerPick": null,
+      "ms": 919,
+      "respStatus": "completed",
+      "answer": "For a Waterdown Mutual customer, a home insurance deductible is the amount you must pay out of pocket toward a covered claim before your insurance coverage starts paying.",
+      "tin": 24,
+      "tout": 35,
+      "treason": 0
+    },
+    {
+      "alias": "llm-router",
+      "headers": {
+        "session-id": "alpha"
+      },
+      "prompt": "In one sentence, what does a home insurance deductible mean for a Waterdown Mutual customer?",
+      "maxOutputTokens": 800,
+      "offsetMs": 6450,
+      "status": 200,
+      "served": "gpt-5.4-nano-2026-03-17",
+      "routerPick": null,
+      "ms": 1126,
+      "respStatus": "completed",
+      "answer": "For a Waterdown Mutual customer, a home insurance deductible is the amount you must pay out of pocket before your insurance coverage starts to pay for a covered loss.",
+      "tin": 24,
+      "tout": 36,
+      "treason": 0
+    }
+  ]
+}

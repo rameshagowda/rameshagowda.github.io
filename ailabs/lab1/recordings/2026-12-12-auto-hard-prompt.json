@@ -1,0 +1,25 @@
+{
+  "schema": "ailabs.lab1.model-router/v1",
+  "recordedAt": "2026-12-12T22:22:19+00:00",
+  "mode": "live",
+  "label": "Auto hard prompt",
+  "gatewayConfig": "auto, objective Quality",
+  "calls": [
+    {
+      "alias": "auto",
+      "headers": {},
+      "prompt": "A policy has a 1000 dollar deductible and 80 percent coinsurance. A covered loss is 6500 dollars. How much does the insurer pay? Show steps briefly.",
+      "maxOutputTokens": 800,
+      "offsetMs": 0,
+      "status": 200,
+      "served": "gpt-5-mini-2025-08-07",
+      "routerPick": "gpt-5-mini@2025-08-07",
+      "ms": 3314,
+      "respStatus": "completed",
+      "answer": "1) Subtract the deductible: 6500 \u2212 1000 = 5500 (amount subject to coinsurance).  \n2) Insurer pays 80% of that: 0.80 \u00d7 5500 = 4400.\n\nInsurer pays $4,400.",
+      "tin": 42,
+      "tout": 253,
+      "treason": 128
+    }
+  ]
+}
