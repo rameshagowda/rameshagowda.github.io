@@ -3,6 +3,10 @@ title: AI Labs
 tagline: Hands-on AI platform engineering
 theme: aurora            # aurora (default). Add more under [data-theme] in ailabs.css.
 
+github:
+  label: My GitHub repos
+  url: https://github.com/rameshagowda?tab=repositories
+
 main_site:
   label: Ramesha's profile
   url: /

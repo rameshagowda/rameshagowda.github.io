@@ -50,3 +50,16 @@
     if (a) a.setAttribute("href", "{{ '/ailabs/' | relative_url }}");
   });
 </script>
+<style>
+  .ade-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: .9rem; margin: 1.25rem 0 .5rem; counter-reset: ade; }
+  .ade-step { position: relative; display: flex; flex-direction: column; padding: 1rem 1.1rem; border-radius: .75rem; color: #fff;
+    background: linear-gradient(135deg, #2f80ed, #7b61ff); box-shadow: 0 6px 18px rgba(91, 97, 255, .22); }
+  .ade-step:nth-child(2) { background: linear-gradient(135deg, #5b61ff, #9b5cf6); }
+  .ade-step:nth-child(3) { background: linear-gradient(135deg, #7b61ff, #c04fd8); }
+  .ade-step:not(:last-child)::after { content: "→"; position: absolute; right: -.85rem; top: 50%; transform: translateY(-50%);
+    font-weight: 800; font-size: 1.2rem; color: #7b61ff; z-index: 1; }
+  .ade-n { font: 700 .72rem/1 ui-monospace, monospace; letter-spacing: .1em; opacity: .85; }
+  .ade-h { font-size: 1.15rem; font-weight: 700; margin: .3rem 0 .35rem; }
+  .ade-d { font-size: .86rem; opacity: .95; line-height: 1.45; }
+  @media (max-width: 768px) { .ade-strip { grid-template-columns: 1fr; } .ade-step::after { display: none; } }
+</style>
