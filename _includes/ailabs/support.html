@@ -1,0 +1,8 @@
+{%- assign s = site.data.ailabs_site.support -%}
+{%- assign has = false -%}{%- for l in s.links -%}{%- if l.url != "" -%}{%- assign has = true -%}{%- endif -%}{%- endfor -%}
+{%- if s.show and has -%}
+<section class="blk support"><div class="wrap"><div class="card support-card">
+  <div><h3>{{ s.heading }}</h3><p>{{ s.text }}</p></div>
+  <div class="cta">{% for l in s.links %}{% if l.url != "" %}<a class="btn{% unless forloop.first %} ghost{% endunless %}" href="{{ l.url }}" rel="noopener" target="_blank">{{ l.label }}</a>{% endif %}{% endfor %}</div>
+</div></div></section>
+{%- endif -%}
