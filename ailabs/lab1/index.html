@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 1: Model Router Explorer | AI Labs</title>
+<meta name="description" content="Explore how Azure AI Gateway picks a model: aliases, weights, priority, conditions, session affinity and auto selection.">
+<style>
+:root{--bg:#0f1419;--card:#171d24;--line:#2a323c;--txt:#e6e9ee;--mut:#97a3b1;--acc:#4aa3ff;--ok:#3ecf8e;--warn:#f0b429;--err:#ff6b6b;--in:#0b1015}
+@media (prefers-color-scheme: light){:root{--bg:#f6f7f9;--card:#fff;--line:#dde2e8;--txt:#1b2129;--mut:#5b6673;--acc:#0b6bcb;--ok:#13804f;--warn:#a86b00;--err:#c22;--in:#f9fafb}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt)}
+main{max-width:1100px;margin:0 auto;padding:28px 20px 64px}
+a{color:var(--acc)}nav a{color:var(--mut);text-decoration:none;font-size:14px;margin-right:14px}
+h1{margin:10px 0 2px;font-size:26px}.lead{color:var(--mut);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:12px 0}
+.card h2{margin:0 0 10px;font-size:17px}
+.tabs button{background:none;border:1px solid var(--line);color:var(--mut);padding:7px 14px;border-radius:8px;cursor:pointer;margin-right:6px}
+.tabs button.on{color:var(--txt);border-color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 14px}
+label{display:block;font-size:13px;color:var(--mut);margin-bottom:3px}
+input,select,textarea{width:100%;background:var(--in);color:var(--txt);border:1px solid var(--line);border-radius:7px;padding:7px 9px;font:inherit}
+textarea{min-height:64px;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:8px 16px;font-weight:600;cursor:pointer}
+.btn.sec{background:none;color:var(--acc);border:1px solid var(--acc)}.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.presets button{background:var(--in);border:1px solid var(--line);color:var(--txt);border-radius:99px;padding:4px 11px;font-size:13px;cursor:pointer;margin:0 6px 6px 0}
+.note{font-size:13px;color:var(--mut)}.pill{font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid var(--line)}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.err{color:var(--err)}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:600}td.ans{max-width:380px;white-space:pre-wrap;word-break:break-word}
+.tally span{display:inline-block;margin:0 14px 6px 0}.bar{display:inline-block;height:8px;background:var(--acc);border-radius:4px;vertical-align:middle;margin-left:6px}
+.hide{display:none}code{font-family:ui-monospace,Menlo,monospace;font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="/">Main site</a><a href="../">AI Labs</a></nav>
+<h1>Lab 1: Model Router Explorer</h1>
+<p class="lead">How the Azure AI Gateway decides which model answers. Fictional insurer <strong>Waterdown Mutual</strong>, synthetic prompts. Each row shows the model the gateway actually served (<code>x-ms-served-model</code>).</p>
+
+<div class="tabs"><button id="tabReplay" class="on">Replay (recorded runs)</button><button id="tabLive">Live (author only)</button></div>
+
+<!-- REPLAY -->
+<section id="replay" class="card">
+<h2>Replay a recorded run</h2>
+<div class="grid">
+<div><label for="recSel">Recording</label><select id="recSel"><option value="">Loading list…</option></select></div>
+<div><label for="recFile">Or open a recording file (.json)</label><input id="recFile" type="file" accept="application/json"></div>
+<div><label for="speed">Speed</label><select id="speed"><option value="1">Original timing</option><option value="4">4x</option><option value="0">Instant</option></select></div>
+</div>
+<div class="row"><button class="btn" id="playBtn" disabled>Play</button><span class="note" id="recInfo"></span></div>
+</section>
+
+<!-- LIVE -->
+<section id="live" class="card hide">
+<h2>Live call through the local proxy</h2>
+<p class="note">Only works on the author's machine: run <code>proxy/ailab_proxy.py</code> locally (it uses your own <code>az login</code>; no token is typed here or stored). Use Chrome or Edge; Safari may block calls from an https page to localhost.</p>
+<div class="presets" id="presets"></div>
+<div class="grid">
+<div><label for="proxy">Proxy URL</label><input id="proxy" value="http://127.0.0.1:8787/"></div>
+<div><label for="alias">Alias (model field)</label><input id="alias" value="llm-router" list="aliases">
+<datalist id="aliases"><option>fast</option><option>careful</option><option>summarize</option><option>llm-router</option><option>auto</option></datalist></div>
+<div><label for="repeat">Repeat</label><input id="repeat" type="number" min="1" max="20" value="3"></div>
+<div><label for="maxTok">max_output_tokens</label><input id="maxTok" type="number" min="16" max="4000" value="800"></div>
+</div>
+<div class="grid" style="margin-top:10px">
+<div><label for="prompt">Prompt</label><textarea id="prompt">In one sentence, what does a home insurance deductible mean for a Waterdown Mutual customer?</textarea></div>
+<div><label for="hdrs">Extra headers (one per line, name: value)</label><textarea id="hdrs" placeholder="x-tier: premium&#10;session-id: alpha"></textarea></div>
+</div>
+<div class="grid" style="margin-top:10px">
+<div><label for="label">Run label (saved in the recording)</label><input id="label" placeholder="e.g. Weights 3:1 on llm-router"></div>
+<div><label for="cfgNote">Gateway config at the time (free text)</label><input id="cfgNote" placeholder="e.g. nano w3, mini w1, 5.4-nano off"></div>
+</div>
+<div class="row"><button class="btn" id="runBtn">Send</button><button class="btn sec" id="healthBtn">Check proxy</button><span class="note" id="liveInfo"></span></div>
+</section>
+
+<!-- RESULTS -->
+<section class="card">
+<h2 id="resTitle">Results</h2>
+<div class="tally" id="tally"></div>
+<div style="overflow-x:auto"><table><thead><tr><th>#</th><th>Alias</th><th>Headers</th><th>HTTP</th><th>Served model</th><th>Router pick</th><th>Tokens in / out / reasoning</th><th>ms</th><th>Answer</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="row"><button class="btn sec" id="dlBtn" disabled>Download recording</button><button class="btn sec" id="clrBtn">Clear</button></div>
+</section>
+
+<section class="card">
+<h2>What the gateway does (selection order)</h2>
+<ol class="note" style="margin:0;padding-left:18px">
+<li><strong>Conditions</strong> (CEL <code>when</code>) filter which backend models are eligible, e.g. header <code>x-tier == 'premium'</code>.</li>
+<li><strong>Session affinity</strong> and <strong>priority</strong> (lower wins), in the alias's selection order.</li>
+<li><strong>Weight</strong> splits by request count among equal-priority models.</li>
+<li><strong>Failure rules</strong> retry on another backend; without them there is no failover.</li>
+<li><strong>Auto selection</strong> hands the pick to Foundry Model Router (Balanced, Cost, Quality), shown as the router pick.</li>
+</ol>
+</section>
+<p class="note">Recordings are captured from real calls on the author's own Azure subscription. Answers come from small models and can be wrong; this lab is about routing, not advice.</p>
+</main>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const PRESETS=[
+    {n:"Three aliases",alias:"fast",note:"Run once each for fast, careful, summarize",h:""},
+    {n:"Round robin",alias:"llm-router",rep:9,h:""},
+    {n:"Priority",alias:"llm-router",rep:6,h:""},
+    {n:"Weights 3:1",alias:"llm-router",rep:8,h:""},
+    {n:"Header condition",alias:"llm-router",rep:4,h:"x-tier: premium"},
+    {n:"Affinity alpha",alias:"llm-router",rep:3,h:"session-id: alpha"},
+    {n:"Affinity bravo",alias:"llm-router",rep:3,h:"session-id: bravo"},
+    {n:"Auto (easy)",alias:"auto",rep:1,h:"",p:"Say hi to a Waterdown Mutual customer in five words."},
+    {n:"Auto (hard)",alias:"auto",rep:1,h:"",p:"A Waterdown Mutual policy has a $1,000 deductible and 80% coinsurance after the deductible. A covered loss is $6,500. How much does the insurer pay? Show the steps briefly."}
+  ];
+  let rec=null, recordings=[];
+  const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const short=m=>m?m.replace(/-20\d\d-\d\d-\d\d$/,""):"";
+
+  function tab(live){$("tabLive").classList.toggle("on",live);$("tabReplay").classList.toggle("on",!live);
+    $("live").classList.toggle("hide",!live);$("replay").classList.toggle("hide",live);}
+  $("tabLive").onclick=()=>tab(true);$("tabReplay").onclick=()=>tab(false);
+
+  PRESETS.forEach(p=>{const b=document.createElement("button");b.textContent=p.n;b.onclick=()=>{
+    $("alias").value=p.alias;$("repeat").value=p.rep||1;$("hdrs").value=p.h;if(p.p)$("prompt").value=p.p;$("label").value=p.n;
+    $("liveInfo").textContent=p.note||"Set the gateway config to match, then Send.";};$("presets").appendChild(b);});
+
+  function parseHdrs(t){const o={};t.split("\n").forEach(l=>{const i=l.indexOf(":");if(i>0){const k=l.slice(0,i).trim(),v=l.slice(i+1).trim();
+    if(k&&!/^authorization$|^api-key$/i.test(k))o[k]=v;}});return o;}
+
+  function addRow(c){
+    const tb=$("rows"),tr=document.createElement("tr"),n=tb.children.length+1;
+    const hs=Object.entries(c.headers||{}).map(([k,v])=>k+": "+v).join("\n");
+    const cls=c.status===200?(c.respStatus==="incomplete"?"warn":"ok"):"err";
+    tr.innerHTML=`<td>${n}</td><td>${esc(c.alias)}</td><td><code>${esc(hs)}</code></td><td class="${cls}">${esc(c.status)}${c.respStatus&&c.respStatus!=="completed"?" "+esc(c.respStatus):""}</td>
+      <td><strong>${esc(short(c.served))}</strong></td><td>${esc(short(c.routerPick))}</td><td>${esc(c.tin)} / ${esc(c.tout)} / ${esc(c.treason)}</td><td>${esc(c.ms)}</td><td class="ans">${esc(c.answer)}</td>`;
+    tb.appendChild(tr);tally();
+  }
+  function tally(){const counts={};(rec?rec.calls:[]).forEach(c=>{const k=short(c.served)||("HTTP "+c.status);counts[k]=(counts[k]||0)+1;});
+    const max=Math.max(1,...Object.values(counts));
+    $("tally").innerHTML=Object.entries(counts).map(([k,v])=>`<span><strong>${esc(k)}</strong> ${v}<span class="bar" style="width:${Math.round(80*v/max)}px"></span></span>`).join("");}
+  function newRec(meta){rec=Object.assign({schema:"ailabs.lab1.model-router/v1",recordedAt:new Date().toISOString(),calls:[]},meta);
+    $("rows").innerHTML="";tally();$("dlBtn").disabled=true;}
+
+  function extract(b){const out=(b&&b.output)||[];const msg=out.find(o=>o.type==="message");
+    return {respStatus:b&&b.status,answer:(msg&&msg.content&&msg.content[0]&&msg.content[0].text)||(b&&b.error&&(b.error.message||b.message))||(b&&b.message)||"(no text)",
+      tin:b&&b.usage&&b.usage.input_tokens,tout:b&&b.usage&&b.usage.output_tokens,
+      treason:b&&b.usage&&b.usage.output_tokens_details&&b.usage.output_tokens_details.reasoning_tokens};}
+
+  $("healthBtn").onclick=async()=>{try{const r=await fetch($("proxy").value);const j=await r.json();
+    $("liveInfo").innerHTML=j.ok?`<span class="ok">Proxy reachable</span>${j.upstream_set?"":" (upstream URL not set)"}`:"Unexpected reply";}
+    catch(e){$("liveInfo").innerHTML=`<span class="err">Proxy not reachable: start ailab_proxy.py</span>`;}};
+
+  $("runBtn").onclick=async()=>{
+    const alias=$("alias").value.trim(),prompt=$("prompt").value,n=Math.min(20,Math.max(1,+$("repeat").value||1)),
+      maxT=+$("maxTok").value||800,headers=parseHdrs($("hdrs").value);
+    if(!rec||rec.mode!=="live"||rec.label!==$("label").value)newRec({mode:"live",label:$("label").value,gatewayConfig:$("cfgNote").value});
+    $("runBtn").disabled=true;$("resTitle").textContent="Results: "+(rec.label||"live run");
+    const t0=performance.now();
+    for(let i=0;i<n;i++){
+      $("liveInfo").textContent=`Call ${i+1} of ${n}…`;
+      const st=performance.now();let c={alias,headers,prompt,maxOutputTokens:maxT,offsetMs:Math.round(st-t0)};
+      try{const r=await fetch($("proxy").value,{method:"POST",headers:Object.assign({"Content-Type":"application/json"},headers),
+          body:JSON.stringify({model:alias,max_output_tokens:maxT,input:prompt})});
+        let b=null;try{b=await r.json();}catch(_){}
+        Object.assign(c,{status:r.status,served:r.headers.get("x-ms-served-model"),routerPick:r.headers.get("x-ms-model-router-model"),
+          ms:+(r.headers.get("x-ailab-latency-ms"))||Math.round(performance.now()-st)},extract(b));
+      }catch(e){Object.assign(c,{status:"ERR",answer:"Network error: is the proxy running? "+e.message,ms:Math.round(performance.now()-st)});}
+      rec.calls.push(c);addRow(c);
+    }
+    $("liveInfo").textContent=`Done: ${n} call(s).`;$("runBtn").disabled=false;$("dlBtn").disabled=false;
+  };
+
+  $("dlBtn").onclick=()=>{if(!rec)return;const name=(rec.recordedAt.slice(0,10)+"-"+(rec.label||"run")).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/-+$/,"")+".json";
+    const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(rec,null,2)],{type:"application/json"}));a.download=name;a.click();};
+  $("clrBtn").onclick=()=>{rec=null;$("rows").innerHTML="";tally();$("dlBtn").disabled=true;$("resTitle").textContent="Results";};
+
+  // Replay
+  let loaded=null;
+  function setLoaded(r,src){if(!r||!Array.isArray(r.calls)){$("recInfo").innerHTML='<span class="err">Not a Lab 1 recording.</span>';return;}
+    loaded=r;$("playBtn").disabled=false;
+    $("recInfo").textContent=`${r.label||src}: ${r.calls.length} calls, recorded from a real run on ${(r.recordedAt||"").slice(0,10)}${r.gatewayConfig?". Config: "+r.gatewayConfig:""}`;}
+  fetch("recordings/index.json").then(r=>r.json()).then(list=>{recordings=list.recordings||[];
+    $("recSel").innerHTML=recordings.length?'<option value="">Choose…</option>'+recordings.map((x,i)=>`<option value="${i}">${esc(x.label)}</option>`).join(""):'<option value="">No recordings published yet</option>';})
+    .catch(()=>{$("recSel").innerHTML='<option value="">No recordings published yet</option>';});
+  $("recSel").onchange=e=>{const x=recordings[e.target.value];if(!x)return;fetch("recordings/"+x.file).then(r=>r.json()).then(r=>setLoaded(r,x.file))
+    .catch(()=>$("recInfo").innerHTML='<span class="err">Could not load recording.</span>');};
+  $("recFile").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{setLoaded(JSON.parse(t),f.name);}catch(_){$("recInfo").innerHTML='<span class="err">Invalid JSON.</span>';}});};
+  $("playBtn").onclick=async()=>{if(!loaded)return;const sp=+$("speed").value;$("playBtn").disabled=true;
+    newRec({mode:"replay",label:loaded.label});rec.recordedAt=loaded.recordedAt||rec.recordedAt;
+    $("resTitle").textContent="Replay: "+(loaded.label||"recording");let prev=0;
+    for(const c of loaded.calls){const wait=sp?Math.max(0,((c.offsetMs||0)-prev)/sp):0;prev=c.offsetMs||0;
+      if(wait)await new Promise(r=>setTimeout(r,Math.min(wait,15000)));rec.calls.push(c);addRow(c);}
+    $("playBtn").disabled=false;};
+})();
+</script>
+</body>
+</html>

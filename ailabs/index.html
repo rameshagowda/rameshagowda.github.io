@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Labs | Ramesha C Gowda</title>
+<meta name="description" content="Hands-on AI platform labs: Azure AI Gateway model, tool and agent routing for a fictional insurer.">
+<style>
+:root{--bg:#0f1419;--card:#171d24;--line:#2a323c;--txt:#e6e9ee;--mut:#97a3b1;--acc:#4aa3ff;--ok:#3ecf8e}
+@media (prefers-color-scheme: light){:root{--bg:#f6f7f9;--card:#fff;--line:#dde2e8;--txt:#1b2129;--mut:#5b6673;--acc:#0b6bcb;--ok:#13804f}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt)}
+main{max-width:920px;margin:0 auto;padding:32px 20px 64px}
+a{color:var(--acc)}nav a{color:var(--mut);text-decoration:none;font-size:14px}
+h1{margin:12px 0 4px;font-size:30px}.lead{color:var(--mut);margin:0 0 28px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:14px 0}
+.card h2{margin:0 0 6px;font-size:19px}.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mut);margin-right:6px}
+.tag.ok{color:var(--ok);border-color:var(--ok)}ul{margin:8px 0 0;padding-left:20px}.mut{color:var(--mut);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="/">&larr; Back to main site</a></nav>
+<h1>AI Labs</h1>
+<p class="lead">Hands-on labs on how an AI platform is governed and routed in practice. Domain: <strong>Waterdown Mutual</strong>, a fictional insurer. All data is synthetic.</p>
+
+<div class="card">
+<h2><a href="lab1/">Lab 1: Routers on Azure AI Gateway</a></h2>
+<span class="tag ok">Model router: tested</span><span class="tag">MCP tool router: next</span><span class="tag">Agent router: planned</span>
+<ul>
+<li><strong>Model router</strong>: aliases, weighted and priority routing, header conditions, session affinity, auto model selection (Balanced / Cost / Quality).</li>
+<li><strong>MCP tool router</strong>: one federated MCP endpoint, allow and block lists.</li>
+<li><strong>Agent router</strong>: coordinator plus policy, claims and service agents, with every model and tool call governed by the gateway.</li>
+</ul>
+<p class="mut">Platform: Azure AI Gateway (dedicated), Microsoft Foundry (gpt-5-nano, gpt-5-mini, gpt-5.4-nano), App Insights via OpenTelemetry. Public visitors see recorded runs; live calls run only from the author's machine.</p>
+</div>
+
+<p class="mut">Labs are personal learning projects. Fictional company, synthetic data, no employer systems or branding.</p>
+</main>
+</body>
+</html>
