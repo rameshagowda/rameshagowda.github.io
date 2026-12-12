@@ -1,61 +1,45 @@
 ---
 layout: ailabs
 title: Labs
-description: Hands-on AI platform labs. Models, tools and agents behind one governed gateway, for a fictional insurer.
+description: Hands-on AI engineering labs. Each topic goes from architecture to design to working engineering.
 ---
 {%- assign labs = site.data.ailabs.labs -%}
 {%- assign topics = site.data.ailabs.topics -%}
 {%- assign live = labs | where: "status", "live" -%}
 <div class="hero"><div class="wrap">
-  <span class="eyebrow">Hands-on · AI platform engineering</span>
-  <h1>Learning how an AI platform is governed, by building one</h1>
-  <p class="sub">Practical labs that put every model, tool and agent call behind one gateway. The use case is <strong>Waterdown Mutual</strong>, a fictional insurer with fully synthetic data.</p>
-  <div class="cta">{% if live.size > 0 %}<a class="btn" href="{{ live[0].url | relative_url }}">Start with {{ live[0].key }}: {{ live[0].title }}</a>{% endif %}<a class="btn ghost" href="#labs">Browse all labs</a></div>
+  <span class="eyebrow">Hands-on · AI engineering</span>
+  <h1>AI systems and platform architecture and design</h1>
+  <p class="sub">Hands-on topics that go from architecture and design you can read at a glance to labs that engineer and test it for real.</p>
+  <div class="cta"><a class="btn" href="#topics">Explore topics</a><a class="btn ghost" href="#method">How the labs work</a></div>
   <div class="stats">
-    <div><b>{{ labs.size }}</b><span>labs in the catalog</span></div>
-    <div><b>{{ live.size }}</b><span>available now</span></div>
     <div><b>{{ topics.size }}</b><span>topics</span></div>
+    <div><b>{{ labs.size }}</b><span>labs</span></div>
+    <div><b>{{ live.size }}</b><span>available now</span></div>
     <div><b>0</b><span>real customer data</span></div>
   </div>
 </div></div>
 
-<section class="blk" id="method"><div class="wrap">
-  <h2>Architecture, design, then engineering</h2>
-  <p class="lede">Every lab follows the same path an enterprise AI platform should: decide the architecture, design the use case, then build and prove it.</p>
-  <div class="ade">
-    <div class="card"><span class="step">01 · ARCHITECTURE</span><h3>Governed platform first</h3><p>One gateway in front of every model, tool and agent. Identity, policy, observability and cost control sit in the platform layer, separate from the domain.</p></div>
-    <div class="card"><span class="step">02 · DESIGN</span><h3>Use case by design</h3><p>Waterdown Mutual: a coordinator with policy, claims and service agents, MCP tools and routing rules, designed before any code.</p></div>
-    <div class="card"><span class="step">03 · ENGINEERING</span><h3>Build, test, prove</h3><p>Hands-on build in Azure, tested call by call, recorded for replay, then captured as infrastructure as code.</p></div>
-  </div>
+<section class="blk" id="topics"><div class="wrap">
+  <h2>Topics</h2>
+  <p class="lede">Pick a topic to see its architecture, design and labs.</p>
+  {% include ailabs/topic-cards.html %}
 </div></section>
 
-<section class="blk" id="labs"><div class="wrap">
-  <h2 id="topics">Topics and labs</h2>
-  <p class="lede">Each topic starts with its architecture and design, then a set of hands-on labs that engineer it.</p>
-  <div class="filters" id="filters">
-    <button class="on" data-topic="all">All<span class="ct">{{ labs.size }}</span></button>
-    {% for t in topics %}{% assign n = labs | where: "topic", t.id %}<button data-topic="{{ t.id }}">{{ t.name }}<span class="ct">{{ n.size }}</span></button>{% endfor %}
-    <input id="q" type="search" placeholder="Search labs" aria-label="Search labs">
+<section class="blk" id="method"><div class="wrap">
+  <h2>Architecture, design, then engineering</h2>
+  <p class="lede">Every topic follows the same path.</p>
+  <div class="ade">
+    <div class="card"><span class="step">01 · ARCHITECTURE</span><h3>See the whole system</h3><p>One diagram that shows the moving parts, where control sits and how a request flows.</p></div>
+    <div class="card"><span class="step">02 · DESIGN</span><h3>Apply it to a use case</h3><p>A realistic, fictional scenario designed before any code: actors, components and decisions.</p></div>
+    <div class="card"><span class="step">03 · ENGINEERING</span><h3>Build, test, prove</h3><p>Hands-on labs on real cloud services, tested step by step, recorded for replay, then captured as code.</p></div>
   </div>
-  {% for t in topics %}
-  <div class="topic-group" data-group="{{ t.id }}">
-    <div class="topic-head card">
-      <div><span class="eyebrow">Topic</span><h3>{{ t.name }}</h3><p>{{ t.summary }}</p></div>
-      {% if t.url %}<a class="btn" href="{{ t.url | relative_url }}">Architecture and design →</a>{% endif %}
-    </div>
-    {% include ailabs/lab-cards.html topic=t.id %}
-  </div>
-  {% endfor %}
-  <p class="empty hide" id="empty">No labs match. Try another topic or search.</p>
 </div></section>
 
 <section class="blk" id="approach"><div class="wrap">
-  <h2>Approach</h2>
+  <h2>Principles</h2>
   <div class="grid">
-    <div class="card"><h3>Platform vs domain</h3><p>Gateway, models, identity, monitoring and IaC are kept separate from agents, tools, data and prompts.</p></div>
-    <div class="card"><h3>Replay for readers</h3><p>Published runs are recordings of real calls. Live calls only run from my own machine with my own sign-in.</p></div>
-    <div class="card"><h3>No secrets, no real data</h3><p>Entra tokens, never keys in files. Fictional company, synthetic data, nothing from any employer.</p></div>
+    <div class="card"><h3>Real builds</h3><p>Every lab runs on real services. Results shown are what actually happened, including what failed.</p></div>
+    <div class="card"><h3>Replay for readers</h3><p>Published runs are recordings of real calls. Live calls only run from my own machine.</p></div>
+    <div class="card"><h3>No secrets, no real data</h3><p>No keys in code. Fictional companies, synthetic data, nothing from any employer.</p></div>
   </div>
 </div></section>
-
-{% include ailabs/catalog-js.html %}

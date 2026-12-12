@@ -23,32 +23,9 @@ description: Architecture and design for putting every model, tool and agent cal
   <h2><span class="eyebrow">01 · Architecture</span></h2>
   <h2>A governed platform layer between apps and AI</h2>
   <p class="lede">Clients never call a model, MCP server or agent directly. Every call goes through the gateway, which decides where it goes and applies identity, policy and telemetry on the way.</p>
-  <div class="arch">
-    <div class="col">
-      <div class="box"><b>Customer channels</b><span>Web chat, agent desktop</span></div>
-      <div class="box"><b>Agents</b><span>Coordinator and specialists</span></div>
-      <div class="box"><b>Lab client</b><span>Terminal and the Lab explorer</span></div>
-    </div>
-    <div class="gw">
-      <h4>AI Gateway</h4>
-      <div class="routers">
-        <div class="box"><b>Model router</b><span>Aliases, weights, conditions, auto</span></div>
-        <div class="box"><b>Tool router</b><span>One MCP endpoint, allow and block</span></div>
-        <div class="box"><b>Agent router</b><span>Agents behind one front door</span></div>
-      </div>
-      <div class="policy"><span>Entra identity</span><span>Token limits</span><span>Content safety</span><span>Failure rules</span><span>Audit</span></div>
-    </div>
-    <div class="col">
-      <div class="box"><b>Models</b><span>Microsoft Foundry: gpt-5-nano, gpt-5-mini, gpt-5.4-nano</span></div>
-      <div class="box"><b>MCP servers</b><span>Policy, claims and service tools</span></div>
-      <div class="box"><b>Specialist agents</b><span>Policy, claims, service</span></div>
-    </div>
-  </div>
-  <div class="arch-foot">
-    <div class="box arch-box"><b>Identity</b><span>Entra tokens per caller; key auth off.</span></div>
-    <div class="box arch-box"><b>Observability</b><span>OpenTelemetry to Application Insights: traces, tokens, cost.</span></div>
-    <div class="box arch-box"><b>Infrastructure as code</b><span>Portal first to learn, then Terraform. Everything tagged.</span></div>
-  </div>
+  {% include ailabs/diagrams/gateway-architecture.html %}
+  <h3 style="margin-top:26px">How the model router decides</h3>
+  {% include ailabs/diagrams/model-routing.html %}
   <h3 style="margin-top:26px">Key decisions</h3>
   <div style="overflow-x:auto"><table class="spec">
     <tr><td>Platform vs domain</td><td>Gateway, models, identity, monitoring and IaC are the platform layer. Agents, tools, data and prompts are the domain layer, owned separately.</td></tr>
@@ -62,19 +39,7 @@ description: Architecture and design for putting every model, tool and agent cal
   <h2><span class="eyebrow">02 · Design</span></h2>
   <h2>Waterdown Mutual: an insurance assistant</h2>
   <p class="lede">A fictional insurer with fully synthetic data. Customers ask about policies, report and track claims, and manage their account.</p>
-  <div class="grid">
-    <div class="card"><h3>Agents</h3><p>A <strong>coordinator</strong> understands the request and hands it to a <strong>policy</strong>, <strong>claims</strong> or <strong>service</strong> agent.</p></div>
-    <div class="card"><h3>Tools (MCP)</h3><p>Three MCP servers for policy, claims and service. Read tools by default; write tools such as reporting a claim or a payment are allowed only for the agents that need them.</p></div>
-    <div class="card"><h3>Models</h3><p>Aliases by job: <code>fast</code> for quick answers, <code>careful</code> for reasoning, <code>summarize</code> for summaries. Agents never name a model directly.</p></div>
-    <div class="card"><h3>Governance</h3><p>Per-agent identity, tool allow lists, token limits, content safety and a full trace of every model and tool call.</p></div>
-  </div>
-  <h3 style="margin-top:26px">Sample journey</h3>
-  <ol class="path">
-    <li><div><b>Customer: "I had water damage, what's covered?"</b><span>The coordinator calls the gateway with alias <code>fast</code> to classify the request.</span></div></li>
-    <li><div><b>Routed to the policy agent</b><span>It calls the policy MCP tools through the tool router to read coverage.</span></div></li>
-    <li><div><b>Handed to the claims agent</b><span>It may report the claim, a write tool the gateway allows only for this agent.</span></div></li>
-    <li><div><b>Answer and trace</b><span>The reply goes back to the customer; every step is in one trace with token cost.</span></div></li>
-  </ol>
+  {% include ailabs/diagrams/waterdown-design.html %}
 </div></section>
 
 <section class="blk" id="engineering"><div class="wrap">

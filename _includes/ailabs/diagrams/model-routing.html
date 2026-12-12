@@ -1,0 +1,17 @@
+<figure class="diagram" aria-label="How the model router picks a model">
+<svg viewBox="0 0 1100 300" role="img" aria-labelledby="mr-t">
+  <title id="mr-t">A request names an alias. The gateway filters backends by conditions, applies session affinity and priority, splits by weight, retries with failure rules, and returns the served model in a response header.</title>
+  <defs><marker id="mr-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="d-head" d="M0 0L10 5L0 10z"/></marker></defs>
+  <rect class="d-box" x="10" y="60" width="140" height="110" rx="12"/><text class="d-k" x="26" y="88">REQUEST</text><text class="d-t" x="26" y="115">model:</text><text class="d-t" x="26" y="137">"llm-router"</text><text class="d-s" x="26" y="158">an alias, not a model</text>
+  <rect class="d-r" x="190" y="60" width="160" height="110" rx="12"/><text class="d-k" x="206" y="88">1 · CONDITIONS</text><text class="d-t" x="206" y="115">Who is eligible?</text><text class="d-s" x="206" y="138">CEL on headers,</text><text class="d-s" x="206" y="156">keys, token claims</text>
+  <rect class="d-r" x="390" y="60" width="160" height="110" rx="12"/><text class="d-k" x="406" y="88">2 · AFFINITY</text><text class="d-t" x="406" y="115">Same session?</text><text class="d-s" x="406" y="138">stick to last model,</text><text class="d-s" x="406" y="156">then lowest priority</text>
+  <rect class="d-r" x="590" y="60" width="160" height="110" rx="12"/><text class="d-k" x="606" y="88">3 · WEIGHT</text><text class="d-t" x="606" y="115">Split the load</text><text class="d-s" x="606" y="138">by request count,</text><text class="d-s" x="606" y="156">e.g. 3 : 1</text>
+  <rect class="d-r" x="790" y="60" width="140" height="110" rx="12"/><text class="d-k" x="806" y="88">4 · FAILURE</text><text class="d-t" x="806" y="115">Retry?</text><text class="d-s" x="806" y="138">only with</text><text class="d-s" x="806" y="156">failure rules</text>
+  <rect class="d-ok" x="965" y="60" width="125" height="110" rx="12"/><text class="d-k" x="980" y="88">SERVED</text><text class="d-t" x="980" y="115">gpt-5-mini</text><text class="d-s" x="980" y="138">x-ms-served-</text><text class="d-s" x="980" y="156">model header</text>
+  <path class="d-a" d="M150 115 H188" marker-end="url(#mr-ar)"/><path class="d-a" d="M350 115 H388" marker-end="url(#mr-ar)"/><path class="d-a" d="M550 115 H588" marker-end="url(#mr-ar)"/><path class="d-a" d="M750 115 H788" marker-end="url(#mr-ar)"/><path class="d-a" d="M930 115 H963" marker-end="url(#mr-ar)"/>
+  <rect class="d-pol" x="190" y="210" width="740" height="70" rx="12"/>
+  <text class="d-k" x="206" y="236">ALTERNATIVE · AUTO SELECTION</text><text class="d-s" x="206" y="260">An alias with auto selection lets Foundry Model Router pick per prompt by objective: Balanced, Cost or Quality.</text>
+  <path class="d-a2" d="M80 170 V245 H188" marker-end="url(#mr-ar)"/><path class="d-a2" d="M930 245 H1027 V172" marker-end="url(#mr-ar)"/>
+</svg>
+<figcaption class="cap">Observed in Lab 1a: header conditions sent premium callers to gpt-5-mini, affinity kept each session on one model, and 3 : 1 weights split 8 calls 6 : 2.</figcaption>
+</figure>
