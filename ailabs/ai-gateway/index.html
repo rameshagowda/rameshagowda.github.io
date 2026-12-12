@@ -40,19 +40,6 @@ description: Architecture and design for putting every model, tool and agent cal
   <h2>Waterdown Mutual: an insurance assistant</h2>
   <p class="lede">A fictional insurer with fully synthetic data. Customers ask about policies, report and track claims, and manage their account.</p>
   {% include ailabs/diagrams/waterdown-design.html %}
-  <div class="grid" style="margin-top:16px">
-    <div class="card"><h3>Agents</h3><p>A <strong>coordinator</strong> understands the request and hands it to a <strong>policy</strong>, <strong>claims</strong> or <strong>service</strong> agent.</p></div>
-    <div class="card"><h3>Tools (MCP)</h3><p>Three MCP servers for policy, claims and service. Read tools by default; write tools such as reporting a claim or a payment are allowed only for the agents that need them.</p></div>
-    <div class="card"><h3>Models</h3><p>Aliases by job: <code>fast</code> for quick answers, <code>careful</code> for reasoning, <code>summarize</code> for summaries. Agents never name a model directly.</p></div>
-    <div class="card"><h3>Governance</h3><p>Per-agent identity, tool allow lists, token limits, content safety and a full trace of every model and tool call.</p></div>
-  </div>
-  <h3 style="margin-top:26px">Sample journey</h3>
-  <ol class="path">
-    <li><div><b>Customer: "I had water damage, what's covered?"</b><span>The coordinator calls the gateway with alias <code>fast</code> to classify the request.</span></div></li>
-    <li><div><b>Routed to the policy agent</b><span>It calls the policy MCP tools through the tool router to read coverage.</span></div></li>
-    <li><div><b>Handed to the claims agent</b><span>It may report the claim, a write tool the gateway allows only for this agent.</span></div></li>
-    <li><div><b>Answer and trace</b><span>The reply goes back to the customer; every step is in one trace with token cost.</span></div></li>
-  </ol>
 </div></section>
 
 <section class="blk" id="engineering"><div class="wrap">
