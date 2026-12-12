@@ -1,0 +1,52 @@
+<!-- AI Labs: sidebar highlight and card styles. Loaded by the Chirpy theme's head hook. -->
+<style>
+  #sidebar .nav-link[href$="/ai-labs/"], #sidebar .nav-link[href$="/ailabs/"] {
+    position: relative;
+    background: linear-gradient(135deg, #2f80ed, #7b61ff);
+    color: #fff !important;
+    border-radius: 0.6rem;
+    box-shadow: 0 4px 14px rgba(91, 97, 255, 0.35);
+    animation: ailab-glow 2.8s ease-in-out infinite;
+  }
+  #sidebar .nav-link[href$="/ai-labs/"] i, #sidebar .nav-link[href$="/ailabs/"] i,
+  #sidebar .nav-link[href$="/ai-labs/"] span, #sidebar .nav-link[href$="/ailabs/"] span { color: #fff !important; opacity: 1 !important; }
+  #sidebar .nav-link[href$="/ai-labs/"]::after, #sidebar .nav-link[href$="/ailabs/"]::after {
+    content: "NEW";
+    margin-left: 0.6rem;
+    padding: 0.05rem 0.45rem;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    border-radius: 999px;
+    background: #fff;
+    color: #5b4bd6;
+  }
+  @keyframes ailab-glow {
+    0%, 100% { box-shadow: 0 4px 14px rgba(91, 97, 255, 0.30); }
+    50%      { box-shadow: 0 4px 22px rgba(91, 97, 255, 0.60); }
+  }
+  @media (prefers-reduced-motion: reduce) { #sidebar .nav-link[href$="/ai-labs/"], #sidebar .nav-link[href$="/ailabs/"] { animation: none; } }
+
+  .ailab-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; margin: 1.25rem 0; }
+  .ailab-card {
+    display: flex; flex-direction: column; padding: 1rem 1.1rem; border-radius: 0.75rem;
+    border: 1px solid var(--main-border-color, rgba(128,128,128,.25)); background: var(--card-bg, transparent);
+    color: inherit !important; text-decoration: none !important; border-bottom-width: 1px !important;
+    transition: transform .15s, border-color .15s, box-shadow .15s;
+  }
+  a.ailab-card:hover { transform: translateY(-2px); border-color: #5b61ff; box-shadow: 0 6px 18px rgba(91,97,255,.18); }
+  .ailab-card .ailab-k { font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; opacity: .7; }
+  .ailab-card .ailab-t { font-weight: 600; font-size: 1.02rem; margin: .25rem 0 .35rem; }
+  .ailab-card .ailab-d { font-size: .88rem; opacity: .85; flex: 1; }
+  .ailab-card .ailab-s { align-self: flex-start; margin-top: .6rem; font-size: .7rem; font-weight: 700; padding: .1rem .55rem; border-radius: 999px; border: 1px solid currentColor; opacity: .85; }
+  .ailab-card .ailab-s.live { color: #12a05c; }
+  .ailab-card .ailab-s.next { color: #2f80ed; }
+  .ailab-card.soon { opacity: .7; }
+</style>
+<script>
+  /* Point the AI Labs tab straight at /ailabs/ (the /ai-labs/ tab page stays as a redirect fallback). */
+  document.addEventListener("DOMContentLoaded", function () {
+    var a = document.querySelector('#sidebar .nav-link[href$="/ai-labs/"], #sidebar .nav-link[href$="/ailabs/"]');
+    if (a) a.setAttribute("href", "{{ '/ailabs/' | relative_url }}");
+  });
+</script>

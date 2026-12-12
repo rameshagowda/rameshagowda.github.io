@@ -1,0 +1,19 @@
+# AI Labs catalog. Add a new entry here and it appears as a card on the pinned AI Labs post.
+# status: live | next | planned
+- key: Lab 1a
+  title: Model router
+  summary: How an AI gateway picks a model. Aliases, weights, priority, header conditions, session affinity and auto selection.
+  url: /ailabs/lab1/
+  status: live
+- key: Lab 1b
+  title: MCP tool router
+  summary: One governed MCP endpoint for policy, claims and service tools, with allow and block lists.
+  status: next
+- key: Lab 1c
+  title: Agent router
+  summary: Coordinator and specialist agents, with every model and tool call governed by the gateway.
+  status: planned
+- key: Lab 2
+  title: Governance baseline
+  summary: Token limits, per-caller identity, content safety, tracing and cost attribution.
+  status: planned
