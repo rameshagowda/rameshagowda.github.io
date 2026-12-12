@@ -1,19 +1,64 @@
-# AI Labs catalog. Add a new entry here and it appears as a card on the pinned AI Labs post.
-# status: live | next | planned
-- key: Lab 1a
-  title: Model router
-  summary: How an AI gateway picks a model. Aliases, weights, priority, header conditions, session affinity and auto selection.
-  url: /ailabs/lab1/
-  status: live
-- key: Lab 1b
-  title: MCP tool router
-  summary: One governed MCP endpoint for policy, claims and service tools, with allow and block lists.
-  status: next
-- key: Lab 1c
-  title: Agent router
-  summary: Coordinator and specialist agents, with every model and tool call governed by the gateway.
-  status: planned
-- key: Lab 2
-  title: Governance baseline
-  summary: Token limits, per-caller identity, content safety, tracing and cost attribution.
-  status: planned
+# AI Labs catalog: the single source for the /ailabs/ landing page and the pinned post.
+# Add a lab by adding an entry under labs. Fields:
+#   id, key, title, summary, topic (one of topics[].id), status (live|next|planned),
+#   access (free|premium), level, url (only when a detail page exists), learn (bullets for the details panel)
+topics:
+  - id: routing
+    name: Gateway and routing
+  - id: tools
+    name: Tools and MCP
+  - id: agents
+    name: Agents
+  - id: governance
+    name: Governance and safety
+
+labs:
+  - id: lab1a
+    key: Lab 1a
+    title: Model router
+    summary: How an AI gateway picks a model. Aliases, weights, priority, header conditions, session affinity and auto selection.
+    topic: routing
+    status: live
+    access: free
+    level: Intermediate
+    url: /ailabs/lab1/
+    learn:
+      - Route one endpoint to three Foundry models with aliases
+      - Weighted, priority and conditional routing, observed per call
+      - Session affinity and auto model selection objectives
+  - id: lab1b
+    key: Lab 1b
+    title: MCP tool router
+    summary: One governed MCP endpoint for policy, claims and service tools, with allow and block lists.
+    topic: tools
+    status: next
+    access: free
+    level: Intermediate
+    learn:
+      - Federate several MCP servers behind one gateway endpoint
+      - Allow and block tools per caller
+      - Trace every tool call
+  - id: lab1c
+    key: Lab 1c
+    title: Agent router
+    summary: Coordinator and specialist agents, with every model and tool call governed by the gateway.
+    topic: agents
+    status: planned
+    access: free
+    level: Advanced
+    learn:
+      - Coordinator plus policy, claims and service agents
+      - Agents call models and tools only through the gateway
+      - End-to-end traces across agents
+  - id: lab2
+    key: Lab 2
+    title: Governance baseline
+    summary: Token limits, per-caller identity, content safety, tracing and cost attribution.
+    topic: governance
+    status: planned
+    access: free
+    level: Intermediate
+    learn:
+      - Token and request limits per caller
+      - Content safety and audit trail
+      - Cost attribution by caller and model

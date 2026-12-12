@@ -1,0 +1,13 @@
+{%- assign cfg = site.data.ailabs_site -%}
+<header class="top"><div class="wrap">
+  <a class="brand" href="{{ '/ailabs/' | relative_url }}"><span class="mark">AI</span>{{ cfg.title }}</a>
+  <nav>
+    <a href="{{ '/ailabs/' | relative_url }}#labs">Labs</a>
+    <a href="{{ '/ailabs/' | relative_url }}#topics">Topics</a>
+    <a href="{{ '/ailabs/' | relative_url }}#approach">Approach</a>
+  </nav>
+  <button class="mode" id="modeBtn" type="button" aria-label="Color mode">Theme: Auto</button>
+  <a class="home-pill" href="{{ cfg.main_site.url | relative_url }}" title="Back to the main site">
+    <img src="{{ site.avatar | relative_url }}" alt="" width="24" height="24"><span>&larr; {{ cfg.main_site.label }}</span>
+  </a>
+</div></header>

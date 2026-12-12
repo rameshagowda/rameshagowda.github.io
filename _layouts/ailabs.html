@@ -1,0 +1,40 @@
+---
+# AI Labs layout. Independent of the Chirpy theme: change this file and ailabs/assets/ailabs.css to restyle all labs.
+---
+{%- assign cfg = site.data.ailabs_site -%}
+{%- assign lab = nil -%}
+{%- if page.lab -%}{%- assign lab = site.data.ailabs.labs | where: "id", page.lab | first -%}{%- endif -%}
+<!DOCTYPE html>
+<html lang="en" data-theme="{{ cfg.theme | default: 'aurora' }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% if page.title %}{{ page.title }} | {% endif %}{{ cfg.title }} | {{ site.title }}</title>
+<meta name="description" content="{{ page.description | default: cfg.tagline }}">
+<link rel="canonical" href="{{ page.url | absolute_url }}">
+<meta property="og:title" content="{{ page.title | default: cfg.title }}">
+<meta property="og:description" content="{{ page.description | default: cfg.tagline }}">
+<meta property="og:url" content="{{ page.url | absolute_url }}">
+<link rel="icon" href="{{ site.avatar | relative_url }}">
+<script>(function(){try{var m=localStorage.getItem("ailabs-mode");if(m)document.documentElement.setAttribute("data-mode",m);}catch(e){}})();</script>
+<link rel="stylesheet" href="{{ '/ailabs/assets/ailabs.css' | relative_url }}">
+</head>
+<body>
+{% include ailabs/header.html %}
+{% if lab %}
+<div class="crumbs wrap"><a href="{{ '/ailabs/' | relative_url }}">AI Labs</a> <span>/</span> {% assign t = site.data.ailabs.topics | where: "id", lab.topic | first %}<a href="{{ '/ailabs/' | relative_url }}#topic={{ lab.topic }}">{{ t.name }}</a> <span>/</span> <b>{{ lab.key }}</b></div>
+{% endif %}
+<main>
+{{ content }}
+</main>
+{% include ailabs/support.html %}
+{% include ailabs/footer.html %}
+<script>
+(function(){var b=document.getElementById("modeBtn");if(!b)return;var order=["auto","dark","light"];
+function cur(){return document.documentElement.getAttribute("data-mode")||"auto";}
+function label(){b.textContent={auto:"Theme: Auto",dark:"Theme: Dark",light:"Theme: Light"}[cur()];}
+b.onclick=function(){var n=order[(order.indexOf(cur())+1)%3];if(n==="auto"){document.documentElement.removeAttribute("data-mode");localStorage.removeItem("ailabs-mode");}
+else{document.documentElement.setAttribute("data-mode",n);localStorage.setItem("ailabs-mode",n);}label();};label();})();
+</script>
+</body>
+</html>

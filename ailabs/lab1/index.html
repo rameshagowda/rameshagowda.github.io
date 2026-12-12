@@ -1,19 +1,9 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lab 1a: Model Router | AI Labs</title>
-<meta name="description" content="How Azure AI Gateway picks a model: aliases, weights, priority, conditions, session affinity and auto selection. Recorded runs and a live explorer.">
-<link rel="stylesheet" href="../assets/ailabs.css">
-</head>
-<body>
-<header class="top"><div class="wrap">
-  <a class="brand" href="../"><span class="mark">AI</span>AI Labs</a>
-  <nav><a href="../">Labs</a><a class="on" href="#experiments">Experiments</a><a href="#explorer">Explorer</a><a href="#how">How selection works</a></nav>
-  <a class="btn ghost" href="/">Main site</a>
-</div></header>
-
+---
+layout: ailabs
+lab: lab1a
+title: "Lab 1a: Model router"
+description: How Azure AI Gateway picks a model. Aliases, weights, priority, conditions, session affinity and auto selection, with recorded runs and a live explorer.
+---
 <div class="hero"><div class="wrap">
   <span class="eyebrow">Lab 1a · Model router</span>
   <h1>Which model answers, and why?</h1>
@@ -170,10 +160,7 @@
   </ol>
 </div></section>
 
-<footer><div class="wrap">
-  <div>Recordings come from real calls on the author's own Azure subscription. Small-model answers can be wrong; this lab is about routing, not insurance advice.</div>
-  <div><a href="../">AI Labs</a> · <a href="/">Main site</a></div>
-</div></footer>
+<div class="wrap"><p class="note">Recordings come from real calls on the author's own Azure subscription. Small-model answers can be wrong; this lab is about routing, not insurance advice.</p></div>
 <script>
 document.querySelectorAll("details.exp").forEach(d=>{const bs=[...d.querySelectorAll(".tabs button")],ps=[...d.querySelectorAll(".pane")];
   bs.forEach((b,i)=>b.onclick=()=>{bs.forEach(x=>x.classList.remove("on"));ps.forEach(x=>x.classList.remove("on"));b.classList.add("on");ps[i].classList.add("on");});});
@@ -276,5 +263,3 @@ document.querySelectorAll("[data-try]").forEach(b=>b.onclick=()=>{document.getEl
     $("playBtn").disabled=false;};
 })();
 </script>
-</body>
-</html>

@@ -1,81 +1,84 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI Labs | Ramesha C Gowda</title>
-<meta name="description" content="Hands-on AI platform labs: model, MCP tool and agent routing on Azure AI Gateway for a fictional insurer.">
-<link rel="stylesheet" href="assets/ailabs.css">
-</head>
-<body>
-<header class="top"><div class="wrap">
-  <a class="brand" href="./"><span class="mark">AI</span>AI Labs</a>
-  <nav><a class="on" href="./">Labs</a><a href="#path">Learning path</a><a href="#approach">Approach</a></nav>
-  <a class="btn ghost" href="/">Main site</a>
-</div></header>
-
+---
+layout: ailabs
+title: Labs
+description: Hands-on AI platform labs. Models, tools and agents behind one governed gateway, for a fictional insurer.
+---
+{%- assign labs = site.data.ailabs.labs -%}
+{%- assign topics = site.data.ailabs.topics -%}
+{%- assign live = labs | where: "status", "live" -%}
 <div class="hero"><div class="wrap">
-  <span class="eyebrow">Hands-on · Azure AI Gateway · Microsoft Foundry</span>
+  <span class="eyebrow">Hands-on · AI platform engineering</span>
   <h1>Learning how an AI platform is governed, by building one</h1>
   <p class="sub">Practical labs that put every model, tool and agent call behind one gateway. The use case is <strong>Waterdown Mutual</strong>, a fictional insurer with fully synthetic data.</p>
-  <div class="cta"><a class="btn" href="lab1/">Open Lab 1: Model router</a><a class="btn ghost" href="#path">See the learning path</a></div>
+  <div class="cta">{% if live.size > 0 %}<a class="btn" href="{{ live[0].url | relative_url }}">Start with {{ live[0].key }}: {{ live[0].title }}</a>{% endif %}<a class="btn ghost" href="#labs">Browse all labs</a></div>
   <div class="stats">
-    <div><b>3</b><span>routers: model, tool, agent</span></div>
-    <div><b>3</b><span>models behind one endpoint</span></div>
-    <div><b>8</b><span>routing experiments in Lab 1</span></div>
+    <div><b>{{ labs.size }}</b><span>labs in the catalog</span></div>
+    <div><b>{{ live.size }}</b><span>available now</span></div>
+    <div><b>{{ topics.size }}</b><span>topics</span></div>
     <div><b>0</b><span>real customer data</span></div>
   </div>
 </div></div>
 
-<section class="blk"><div class="wrap">
-  <h2>Labs</h2>
-  <p class="lede">Each lab is run for real on my own Azure subscription, then published as a recorded replay you can step through.</p>
-  <div class="grid">
-    <a class="card" href="lab1/"><div class="ico">⇄</div><h3>Lab 1a · Model router</h3>
-      <p>Aliases, weights, priority, header conditions, session affinity and auto model selection.</p>
-      <span class="pill ok">Tested</span><span class="pill">Explorer + replay</span></a>
-    <div class="card"><div class="ico">⚒</div><h3>Lab 1b · MCP tool router</h3>
-      <p>One federated MCP endpoint for policy, claims and service tools, with allow and block lists.</p>
-      <span class="pill next">Next</span></div>
-    <div class="card"><div class="ico">◎</div><h3>Lab 1c · Agent router</h3>
-      <p>Coordinator plus policy, claims and service agents (Microsoft Agent Framework), all governed by the gateway.</p>
-      <span class="pill">Planned</span></div>
-    <div class="card"><div class="ico">⛨</div><h3>Governance baseline</h3>
-      <p>Token limits, identity per caller, content safety, OpenTelemetry tracing and cost attribution.</p>
-      <span class="pill">Planned</span></div>
+<section class="blk" id="labs"><div class="wrap">
+  <h2 id="topics">Labs by topic</h2>
+  <p class="lede">Pick a topic, then open a lab. Available labs open their full walkthrough; upcoming ones show what they will cover.</p>
+  <div class="filters" id="filters">
+    <button class="on" data-topic="all">All<span class="ct">{{ labs.size }}</span></button>
+    {% for t in topics %}{% assign n = labs | where: "topic", t.id %}<button data-topic="{{ t.id }}">{{ t.name }}<span class="ct">{{ n.size }}</span></button>{% endfor %}
+    <input id="q" type="search" placeholder="Search labs" aria-label="Search labs">
   </div>
-</div></section>
-
-<section class="blk" id="path"><div class="wrap">
-  <h2>Learning path</h2>
-  <p class="lede">Infrastructure and governance first, then the domain layer. Portal first to learn, Terraform once each piece is understood.</p>
-  <ol class="path">
-    <li><div><b>Platform foundation</b><span>Gateway, Foundry account, three cheap models, monitoring, tags, Entra-only access.</span></div></li>
-    <li><div><b>Model routing</b><span>How the gateway picks a model, observed through the served-model header on every call.</span></div></li>
-    <li><div><b>Tool routing</b><span>MCP servers for policy, claims and service behind one governed endpoint.</span></div></li>
-    <li><div><b>Agent routing</b><span>Supervisor and specialist agents whose model and tool calls all pass through the gateway.</span></div></li>
-    <li><div><b>Governance and IaC</b><span>Policies, quotas, observability, then import everything into Terraform.</span></div></li>
-  </ol>
+  <div class="grid" id="cards">
+    {% for l in labs %}{% assign t = topics | where: "id", l.topic | first %}
+    <article class="card lab-card" tabindex="0" data-id="{{ l.id }}" data-topic="{{ l.topic }}" data-text="{{ l.key | append: ' ' | append: l.title | append: ' ' | append: l.summary | append: ' ' | append: t.name | downcase | escape }}"{% if l.url %} data-url="{{ l.url | relative_url }}"{% endif %}>
+      <div class="meta"><span>{{ l.key }}</span><span>{{ t.name }}</span></div>
+      <h3>{{ l.title }}</h3>
+      <p>{{ l.summary }}</p>
+      <div class="foot">
+        <span>{% case l.status %}{% when 'live' %}<span class="pill ok">Available</span>{% when 'next' %}<span class="pill next">Up next</span>{% else %}<span class="pill">Planned</span>{% endcase %}{% if l.access == 'premium' %}<span class="pill prem">Premium</span>{% endif %}</span>
+        <span class="go">{% if l.url %}Open lab →{% else %}Details →{% endif %}</span>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  <p class="empty hide" id="empty">No labs match. Try another topic or search.</p>
 </div></section>
 
 <section class="blk" id="approach"><div class="wrap">
   <h2>Approach</h2>
   <div class="grid">
     <div class="card"><h3>Platform vs domain</h3><p>Gateway, models, identity, monitoring and IaC are kept separate from agents, tools, data and prompts.</p></div>
-    <div class="card"><h3>Replay for the public</h3><p>Visitors see recordings of real runs. Live calls only run from my own machine with my own sign-in.</p></div>
+    <div class="card"><h3>Replay for readers</h3><p>Published runs are recordings of real calls. Live calls only run from my own machine with my own sign-in.</p></div>
     <div class="card"><h3>No secrets, no real data</h3><p>Entra tokens, never keys in files. Fictional company, synthetic data, nothing from any employer.</p></div>
   </div>
-  <div class="term" style="margin-top:18px"><div class="bar"><i></i><i></i><i></i></div>
-<pre><span class="c"># every call names an alias; the gateway decides which model serves it</span>
-<span class="b">$</span> ask llm-router "What does a deductible mean?" -H "session-id: alpha"
-<span class="g">200</span>  x-ms-served-model: <span class="y">gpt-5.4-nano</span>
-<span class="b">$</span> ask llm-router "What does a deductible mean?" -H "session-id: alpha"
-<span class="g">200</span>  x-ms-served-model: <span class="y">gpt-5.4-nano</span>   <span class="c"># session affinity holds</span></pre></div>
 </div></section>
 
-<footer><div class="wrap">
-  <div>AI Labs · personal learning projects by Ramesha C Gowda</div>
-  <div><a href="/">Main site</a> · <a href="lab1/">Lab 1</a></div>
-</div></footer>
-</body>
-</html>
+<div class="drawer" id="drawer" aria-hidden="true"><div class="scrim" data-close></div>
+  <aside class="panel" role="dialog" aria-modal="true" aria-labelledby="dTitle"><button class="x" data-close aria-label="Close">×</button><div id="dBody"></div></aside>
+</div>
+
+<script id="labData" type="application/json">{{ site.data.ailabs | jsonify }}</script>
+<script>
+(function(){
+  var data=JSON.parse(document.getElementById("labData").textContent),cards=[].slice.call(document.querySelectorAll(".lab-card"));
+  var topic="all",q="";
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function apply(){var shown=0;cards.forEach(function(c){var ok=(topic==="all"||c.dataset.topic===topic)&&(!q||c.dataset.text.indexOf(q)>=0);c.classList.toggle("hide",!ok);if(ok)shown++;});
+    document.getElementById("empty").classList.toggle("hide",shown>0);
+    [].forEach.call(document.querySelectorAll("#filters button"),function(b){b.classList.toggle("on",b.dataset.topic===topic);});}
+  [].forEach.call(document.querySelectorAll("#filters button"),function(b){b.onclick=function(){topic=b.dataset.topic;history.replaceState(null,"",topic==="all"?location.pathname:"#topic="+topic);apply();};});
+  document.getElementById("q").oninput=function(e){q=e.target.value.trim().toLowerCase();apply();};
+  var m=location.hash.match(/topic=([\w-]+)/);if(m){topic=m[1];apply();document.getElementById("labs").scrollIntoView();}
+  var dr=document.getElementById("drawer");
+  function open(id){var l=data.labs.filter(function(x){return x.id===id;})[0];if(!l)return;var t=data.topics.filter(function(x){return x.id===l.topic;})[0]||{};
+    var st={live:"Available",next:"Up next",planned:"Planned"}[l.status]||l.status;
+    document.getElementById("dBody").innerHTML='<span class="eyebrow">'+esc(l.key)+' · '+esc(t.name)+'</span><h3 id="dTitle">'+esc(l.title)+'</h3><p>'+esc(l.summary)+'</p>'+
+      (l.learn?'<h4>What it covers</h4><ul>'+l.learn.map(function(x){return"<li>"+esc(x)+"</li>";}).join("")+"</ul>":"")+
+      '<p class="note">Status: '+esc(st)+(l.level?' · Level: '+esc(l.level):'')+'</p>';
+    dr.classList.add("on");dr.setAttribute("aria-hidden","false");dr.querySelector(".x").focus();}
+  function close(){dr.classList.remove("on");dr.setAttribute("aria-hidden","true");}
+  [].forEach.call(dr.querySelectorAll("[data-close]"),function(e){e.onclick=close;});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")close();});
+  cards.forEach(function(c){function go(){if(c.dataset.url)location.href=c.dataset.url;else open(c.dataset.id);}
+    c.onclick=go;c.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();go();}};});
+})();
+</script>

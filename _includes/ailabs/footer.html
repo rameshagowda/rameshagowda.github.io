@@ -1,0 +1,14 @@
+{%- assign cfg = site.data.ailabs_site -%}
+<footer><div class="wrap">
+  <div class="foot-home">
+    <img src="{{ site.avatar | relative_url }}" alt="" width="44" height="44">
+    <div><b>{{ site.title }}</b><span>{{ cfg.title }} is part of my profile site.</span></div>
+    <a class="btn" href="{{ cfg.main_site.url | relative_url }}">&larr; Back to main site</a>
+  </div>
+  <div class="foot-links">
+    <a href="{{ '/ailabs/' | relative_url }}">All labs</a>
+    {% for l in site.data.ailabs.labs %}{% if l.url %}<a href="{{ l.url | relative_url }}">{{ l.key }}</a>{% endif %}{% endfor %}
+    <a href="{{ '/about/' | relative_url }}">About</a>
+  </div>
+  <p class="fine">Personal learning projects. Fictional company, synthetic data, no employer systems or branding.</p>
+</div></footer>

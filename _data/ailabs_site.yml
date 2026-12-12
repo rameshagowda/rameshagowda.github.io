@@ -1,0 +1,23 @@
+# AI Labs site settings. Layout and theme live in _layouts/ailabs.html and ailabs/assets/ailabs.css.
+title: AI Labs
+tagline: Hands-on AI platform engineering
+theme: aurora            # aurora (default). Add more under [data-theme] in ailabs.css.
+
+main_site:
+  label: Ramesha's profile
+  url: /
+
+# Monetization hooks. Everything is off until a URL is set and show is true.
+# GitHub Pages does not allow sites primarily for commercial transactions or SaaS;
+# keep payments on external platforms and only link to them from here.
+support:
+  show: false
+  heading: Support these labs
+  text: If these labs help you, you can support new ones or book a session.
+  links:
+    - label: Sponsor
+      url: ""            # e.g. GitHub Sponsors or Buy Me a Coffee page
+    - label: Book a workshop
+      url: ""            # e.g. a booking page
+    - label: Get updates
+      url: ""            # e.g. a newsletter signup page
