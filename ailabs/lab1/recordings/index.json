@@ -1,3 +1,7 @@
 {
-  "recordings": []
+  "recordings": [
+    { "label": "Session affinity: alpha (3 calls, all gpt-5.4-nano)", "file": "2026-12-12-affinity-alpha.json" },
+    { "label": "Session affinity: bravo (first call 503, then gpt-5-nano)", "file": "2026-12-12-affinity-bravo.json" },
+    { "label": "Auto selection, Quality: hard prompt (router picks gpt-5-mini)", "file": "2026-12-12-auto-hard-prompt.json" }
+  ]
 }
