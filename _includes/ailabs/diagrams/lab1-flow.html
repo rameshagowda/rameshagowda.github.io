@@ -1,0 +1,59 @@
+<figure class="diagram" aria-label="Lab 1 end-to-end flow diagram">
+<svg viewBox="0 0 1100 600" role="img" aria-labelledby="lf-t">
+  <title id="lf-t">A customer calls the supervisor agent through the AI Gateway. The supervisor asks a model which specialist to use and calls the policy, claims or service agent through the gateway. Each specialist reaches models through the model router and only its own tools through the tool router.</title>
+  <defs><marker id="lf-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="d-head" d="M0 0L10 5L0 10z"/></marker></defs>
+
+  <!-- customer -->
+  <rect class="d-box" x="455" y="16" width="190" height="52" rx="26"/><text class="d-t" x="550" y="47" text-anchor="middle">Customer / UI</text>
+
+  <!-- column headers -->
+  <text class="d-k" x="30" y="104">DOMAIN · CONTAINER APPS</text>
+  <text class="d-k" x="390" y="104">PLATFORM · AI GATEWAY</text>
+  <text class="d-k" x="800" y="104">BACKENDS</text>
+
+  <!-- agents -->
+  <rect class="d-pol" x="20" y="116" width="300" height="364" rx="16"/>
+  <rect class="d-box" x="44" y="136" width="252" height="76" rx="12"/><text class="d-t" x="62" y="166">Supervisor</text><text class="d-s" x="62" y="190">orchestrator, picks the specialist</text>
+  <rect class="d-box" x="44" y="262" width="252" height="56" rx="12"/><text class="d-t" x="62" y="287">Policy agent</text><text class="d-s" x="62" y="306">coverage, policy details</text>
+  <rect class="d-box" x="44" y="330" width="252" height="56" rx="12"/><text class="d-t" x="62" y="355">Claims agent</text><text class="d-s" x="62" y="374">report and track claims</text>
+  <rect class="d-box" x="44" y="398" width="252" height="56" rx="12"/><text class="d-t" x="62" y="423">Service agent</text><text class="d-s" x="62" y="442">address, simulated payments</text>
+
+  <!-- gateway -->
+  <rect class="d-gw" x="390" y="116" width="320" height="364" rx="16"/>
+  <rect class="d-r" x="414" y="136" width="272" height="92" rx="12"/><text class="d-t" x="432" y="164">Agent router</text><text class="d-s" x="432" y="187">A2A and agent cards</text><text class="d-s" x="432" y="207">who may call whom</text>
+  <rect class="d-r" x="414" y="244" width="272" height="80" rx="12"/><text class="d-t" x="432" y="272">Model router</text><text class="d-s" x="432" y="296">aliases fast · careful · summarize</text>
+  <rect class="d-r" x="414" y="340" width="272" height="120" rx="12"/><text class="d-t" x="432" y="368">Tool router</text><text class="d-s" x="432" y="392">policy agent → wm-policy only</text><text class="d-s" x="432" y="412">claims agent → wm-claims only</text><text class="d-s" x="432" y="432">service agent → wm-service only</text><text class="d-s" x="432" y="450">Entra RBAC per tool server</text>
+
+  <!-- backends -->
+  <rect class="d-ok" x="780" y="244" width="300" height="80" rx="12"/><text class="d-t" x="798" y="272">Foundry models</text><text class="d-s" x="798" y="296">gpt-5-nano · gpt-5-mini · gpt-5.4-nano</text>
+  <rect class="d-ok" x="780" y="350" width="300" height="100" rx="12"/><text class="d-t" x="798" y="378">Function App</text><text class="d-s" x="798" y="402">REST + OpenAPI and native MCP tools</text><text class="d-s" x="798" y="422">Table Storage, synthetic data</text>
+
+  <!-- 1 customer -> gateway agent router -->
+  <path class="d-a" d="M620 66 V134" marker-end="url(#lf-ar)"/><circle class="d-gw" cx="640" cy="100" r="11"/><text class="d-t" x="640" y="105" text-anchor="middle">1</text>
+  <!-- 2 agent router -> supervisor -->
+  <path class="d-a" d="M414 160 H298" marker-end="url(#lf-ar)"/><circle class="d-gw" cx="356" cy="146" r="11"/><text class="d-t" x="356" y="151" text-anchor="middle">2</text>
+  <!-- 3 supervisor -> model router -->
+  <path class="d-a2" d="M296 200 Q350 200 360 250 Q366 282 412 284" marker-end="url(#lf-ar)"/><circle class="d-gw" cx="346" cy="228" r="11"/><text class="d-t" x="346" y="233" text-anchor="middle">3</text>
+  <!-- 4 supervisor -> agent router (A2A) -->
+  <path class="d-a" d="M296 182 Q360 182 412 196" marker-end="url(#lf-ar)"/><circle class="d-gw" cx="376" cy="178" r="11"/><text class="d-t" x="376" y="183" text-anchor="middle">4</text>
+  <!-- 5 agent router -> claims agent -->
+  <path class="d-a" d="M414 214 Q336 214 336 300 Q336 352 298 352" marker-end="url(#lf-ar)"/><circle class="d-gw" cx="336" cy="262" r="11"/><text class="d-t" x="336" y="267" text-anchor="middle">5</text>
+  <!-- 6 claims agent -> model router -->
+  <path class="d-a2" d="M296 344 Q376 344 380 308 Q382 296 412 298" marker-end="url(#lf-ar)"/><circle class="d-gw" cx="378" cy="324" r="11"/><text class="d-t" x="378" y="329" text-anchor="middle">6</text>
+  <!-- 7 claims agent -> tool router -->
+  <path class="d-a2" d="M296 366 Q360 366 412 392" marker-end="url(#lf-ar)"/><circle class="d-gw" cx="356" cy="384" r="11"/><text class="d-t" x="356" y="389" text-anchor="middle">7</text>
+  <!-- gateway -> backends -->
+  <path class="d-a" d="M686 284 H778" marker-end="url(#lf-ar)"/><path class="d-a" d="M686 400 H778" marker-end="url(#lf-ar)"/>
+
+  <!-- legend -->
+  <text class="d-s" x="20" y="512">1  Customer calls the supervisor through the gateway</text>
+  <text class="d-s" x="20" y="534">2  Gateway forwards over A2A</text>
+  <text class="d-s" x="20" y="556">3  Supervisor asks a model which specialist fits</text>
+  <text class="d-s" x="20" y="578">4  Supervisor calls the specialist through the gateway (A2A)</text>
+  <text class="d-s" x="560" y="512">5  Gateway forwards, here to the claims agent</text>
+  <text class="d-s" x="560" y="534">6  Specialist reasons through the model router</text>
+  <text class="d-s" x="560" y="556">7  Specialist calls only its own tools through the tool router</text>
+  <text class="d-s" x="560" y="578">Solid: agent-to-agent calls. Dashed: model and tool calls.</text>
+</svg>
+<figcaption class="cap">Fictional insurer Waterdown Mutual. Agents never call another agent, a model or a tool directly; every hop passes the gateway. The gateway's agent (A2A) routing is not verified yet; the fallback is to expose agent endpoints as tool or API backends.</figcaption>
+</figure>

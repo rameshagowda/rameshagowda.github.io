@@ -44,8 +44,8 @@ description: Architecture and design for putting every model, tool and agent cal
 <section class="blk" id="design"><div class="wrap">
   <h2><span class="eyebrow">02 · Design</span></h2>
   <h2>Waterdown Mutual: an insurance assistant</h2>
-  <p class="lede">A fictional insurer with fully synthetic data. Customers ask about policies, report and track claims, and manage their account.</p>
-  {% include ailabs/diagrams/waterdown-design.html %}
+  <p class="lede">A fictional insurer with fully synthetic data. A supervisor agent hands each request to a policy, claims or service specialist. Every agent, model and tool call passes the AI Gateway: the agent router, model router and tool router.</p>
+  {% include ailabs/diagrams/lab1-flow.html %}
 </div></section>
 
 

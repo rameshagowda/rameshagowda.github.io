@@ -29,15 +29,16 @@ labs:
   - id: lab1b
     key: Lab 1b
     title: MCP tool router
-    summary: One governed MCP endpoint for policy, claims and service tools, with allow and block lists.
+    summary: One governed MCP endpoint for policy, claims and service tools. REST APIs and native MCP tools federated behind the gateway, with a tool server per agent.
     topic: ai-gateway
-    status: next
+    status: live
     access: free
     level: Intermediate
+    url: /ailabs/lab1b/
     learn:
-      - Federate several MCP servers behind one gateway endpoint
-      - Allow and block tools per caller
-      - Trace every tool call
+      - Federate an OpenAPI source and a native MCP source behind one gateway endpoint
+      - Give each agent its own tool server with Entra RBAC and allow lists
+      - Debug 403s, silent tool drops and MCP version limits
   - id: lab1c
     key: Lab 1c
     title: Agent router
