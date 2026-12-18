@@ -44,7 +44,12 @@ description: Architecture and design for putting every model, tool and agent cal
 <section class="blk" id="design"><div class="wrap">
   <h2><span class="eyebrow">02 · Design</span></h2>
   <h2>Waterdown Mutual: an insurance assistant</h2>
-  <p class="lede">A fictional insurer with fully synthetic data. A supervisor agent hands each request to a policy, claims or service specialist. Every agent, model and tool call passes the AI Gateway: the agent router, model router and tool router.</p>
+  <p class="lede">A fictional insurer with fully synthetic data. A supervisor agent hands each request to a policy, claims or service specialist. Each agent has its own Entra identity, and every model and tool call passes the AI Gateway.</p>
+  <h3>Current state</h3>
+  <p>The gateway routes and governs models and tools today. Agent routing on the gateway is not available yet, so the supervisor reaches the specialists over A2A through Foundry.</p>
+  {% include ailabs/diagrams/lab1-current.html %}
+  <h3>Future state</h3>
+  <p>When the gateway adds agents, agent-to-agent calls move inside it too, and all three routers sit in one governed layer.</p>
   {% include ailabs/diagrams/lab1-flow.html %}
 </div></section>
 

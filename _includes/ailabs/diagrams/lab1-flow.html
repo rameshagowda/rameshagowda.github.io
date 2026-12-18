@@ -1,4 +1,4 @@
-<figure class="diagram" aria-label="Lab 1 end-to-end flow diagram">
+<figure class="diagram" aria-label="Lab 1 future state flow diagram">
 <svg viewBox="0 0 1100 600" role="img" aria-labelledby="lf-t">
   <title id="lf-t">A customer calls the supervisor agent through the AI Gateway. The supervisor asks a model which specialist to use and calls the policy, claims or service agent through the gateway. Each specialist reaches models through the model router and only its own tools through the tool router.</title>
   <defs><marker id="lf-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="d-head" d="M0 0L10 5L0 10z"/></marker></defs>
@@ -7,7 +7,7 @@
   <rect class="d-box" x="455" y="16" width="190" height="52" rx="26"/><text class="d-t" x="550" y="47" text-anchor="middle">Customer / UI</text>
 
   <!-- column headers -->
-  <text class="d-k" x="30" y="104">DOMAIN · CONTAINER APPS</text>
+  <text class="d-k" x="30" y="104">DOMAIN · HOSTED AGENTS</text>
   <text class="d-k" x="390" y="104">PLATFORM · AI GATEWAY</text>
   <text class="d-k" x="800" y="104">BACKENDS</text>
 
@@ -55,5 +55,5 @@
   <text class="d-s" x="560" y="556">7  Specialist calls only its own tools through the tool router</text>
   <text class="d-s" x="560" y="578">Solid: agent-to-agent calls. Dashed: model and tool calls.</text>
 </svg>
-<figcaption class="cap">Fictional insurer Waterdown Mutual. Agents never call another agent, a model or a tool directly; every hop passes the gateway. The gateway's agent (A2A) routing is not verified yet; the fallback is to expose agent endpoints as tool or API backends.</figcaption>
+<figcaption class="cap">Future state, once Azure AI Gateway adds agent (A2A) routing. Agents never call another agent, a model or a tool directly; every hop passes the gateway.</figcaption>
 </figure>
