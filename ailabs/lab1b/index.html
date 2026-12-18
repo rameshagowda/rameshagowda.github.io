@@ -1,0 +1,81 @@
+---
+layout: ailabs
+lab: lab1b
+title: "Lab 1b: MCP tool router"
+description: One governed MCP endpoint per agent on Azure AI Gateway. A REST API with OpenAPI and native MCP tools from one Function App, federated with namespaces, allow and block lists, rate limits and Entra RBAC.
+---
+<div class="hero"><div class="wrap">
+  <span class="eyebrow">Lab 1b · MCP tool router</span>
+  <h1>Which tools can each agent reach?</h1>
+  <p class="sub">The gateway publishes tools from several backends behind one MCP endpoint, prefixes them by namespace, and filters them per tool server. Each Waterdown Mutual agent gets its own tool server, so it sees and calls only its own tools. Fictional insurer, synthetic data.</p>
+  <div class="cta"><a class="btn" href="#results">Results</a><a class="btn ghost" href="#lessons">Lessons</a><a class="btn ghost" href="/ailabs/ai-gateway/#design">See the design</a></div>
+  <div class="stats">
+    <div><b>9</b><span>tools: 6 REST via OpenAPI, 3 native MCP</span></div>
+    <div><b>2</b><span>source types federated on one server</span></div>
+    <div><b>3</b><span>per-agent tool servers</span></div>
+    <div><b>1</b><span>Function App, Flex Consumption</span></div>
+  </div>
+</div></div>
+
+<section class="blk"><div class="wrap">
+  <h2>Setup</h2>
+  <p class="lede">The platform layer (gateway, identities) is kept apart from the domain layer (tools, data). Everything is tagged <code>project=ailab1</code>; callers use Entra tokens, never keys.</p>
+  <div class="grid">
+    <div class="card"><h3>Backend</h3><p>One Python Function App on Flex Consumption. A shared data module over Table Storage, a REST API for policy and claims, and native MCP tools for service.</p></div>
+    <div class="card"><h3>Data</h3><p>Synthetic Waterdown Mutual data from a fixed-seed script: 50 customers, 80 policies, 30 claims. Write tools leave an audit row.</p></div>
+    <div class="card"><h3>Gateway sources</h3><p>The OpenAPI spec becomes tools (namespace <code>wmapi</code>). The Functions MCP endpoint is a remote MCP source (namespace <code>wm</code>). Function keys live only in the gateway.</p></div>
+    <div class="card"><h3>Caller</h3><p>Role <em>AI Gateway Tools User</em>, scoped to one tool server; token for scope <code>https://ai.gateway.azure.com/Data.All</code>.</p></div>
+  </div>
+</div></section>
+
+<section class="blk" id="results"><div class="wrap">
+  <h2>Results</h2>
+  <p class="lede">Run with a test client playing each agent. Real agents arrive in Lab 1c and replace the test client without changing the gateway or the tools.</p>
+
+  <details class="exp" open><summary><span class="n">01</span><h3>Federate a public MCP server</h3><span class="pill ok">Run</span></summary><div class="body">
+    <p>Warm-up with no code: the Microsoft Learn MCP server behind a gateway tool server.</p>
+    <div class="check"><b>Observed:</b> three Learn tools listed and callable through the gateway. A model-only role returned 403 until the caller had <em>AI Gateway Tools User</em>.</div>
+  </div></details>
+
+  <details class="exp" open><summary><span class="n">02</span><h3>Allow list, block list, rate limit, server block</h3><span class="pill ok">Run</span></summary><div class="body">
+    <p>Allow <code>*_search</code>, block <code>*code_sample*</code>, 5 calls per 30 s per identity, then block the whole server.</p>
+    <div class="term"><pre><span class="b">$</span> az rest --method patch --url "$WS/toolServers/learn?api-version=2026-11-01" \
+    --body '{"properties":{"allowList":["*_search"],"blockList":["*code_sample*"]}}'</pre></div>
+    <div class="check"><b>Observed:</b> the tool missing from the allow list disappeared from <code>tools/list</code>. The blocked tool stayed listed but returned <code>isError</code> with <code>ToolNotAvailable</code>, and the backend was never called. 6 of 8 rapid calls passed, then <code>429</code> with <code>Retry-After</code> of 4–5 s. A blocked server failed at <code>initialize</code> with <code>AccessBlockedByGateway</code>.</div>
+  </div></details>
+
+  <details class="exp" open><summary><span class="n">03</span><h3>Federate REST and native MCP on one server</h3><span class="pill ok">Run</span></summary><div class="body">
+    <p>Tool server <code>wm-admin</code> with two backends: the OpenAPI spec (policy and claims) and the Functions MCP endpoint (service).</p>
+    <table class="spec">
+      <tr><td>wmapi_*</td><td>policy_get_policy, policy_get_coverage, policy_list_customer_policies, claims_get_claim_status, claims_report_claim, claims_request_missing_documents</td></tr>
+      <tr><td>wm_*</td><td>service_get_customer, service_change_address, service_make_payment (simulated)</td></tr>
+    </table>
+    <div class="check"><b>Observed:</b> all 9 tools listed and callable through one endpoint with an Entra token. Callers cannot tell a REST-backed tool from a native MCP tool.</div>
+  </div></details>
+
+  <details class="exp" open><summary><span class="n">04</span><h3>One tool server per agent</h3><span class="pill ok">Run</span></summary><div class="body">
+    <p>Allow and block lists apply per tool server, not per caller. So each agent gets its own server over the same backends, with its own role assignment.</p>
+    <table class="spec">
+      <tr><td>wm-policy</td><td>namespace <code>policy</code>, allow <code>*policy_get*</code>, <code>*policy_list*</code>: read only</td></tr>
+      <tr><td>wm-claims</td><td>namespace <code>wmc</code>, allow <code>*claims_*</code></td></tr>
+      <tr><td>wm-service</td><td>namespace <code>wms</code>, native MCP service tools, the only server that can pay</td></tr>
+    </table>
+    <div class="check"><b>Observed:</b> each server lists only its own tools. <em>AI Gateway Tools User</em> is assigned per server, so an agent identity can be limited to one server.</div>
+  </div></details>
+
+  <details class="exp"><summary><span class="n">05</span><h3>Negative tests with real agents</h3><span class="pill next">Lab 1c</span></summary><div class="body">
+    <p>Block lists on the per-agent servers, an RBAC test where one agent calls another agent's server, per-agent rate limits, the model choosing tools on its own, and monitoring of tool calls in Application Insights.</p>
+  </div></details>
+</div></section>
+
+<section class="blk" id="lessons"><div class="wrap">
+  <h2>Lessons</h2>
+  <div style="overflow-x:auto"><table>
+    <tr><th>Symptom</th><th>Cause</th><th>What to do</th></tr>
+    <tr><td>Bare <code>403</code> that reads like a missing role</td><td>A gateway IP filter policy, not RBAC</td><td>Check policies and roles before granting more access</td></tr>
+    <tr><td>Some tools silently missing</td><td>An optional (failOpen) backend failed and was skipped</td><td>Mark backends Required while building, so failures show</td></tr>
+    <tr><td>Native MCP backend fails to connect</td><td>Functions MCP supports protocol versions up to 2025-06-18</td><td>Pin the tool server to 2025-06-18</td></tr>
+    <tr><td>Portal playground cannot sign in</td><td>Entra sign-in opens a popup</td><td>Allow popups for the portal</td></tr>
+    <tr><td>Portal save of tool rules did not stick</td><td>Unclear</td><td>Set rules with <code>az rest PATCH</code> on the tool server and read them back</td></tr>
+  </table></div>
+</div></section>
