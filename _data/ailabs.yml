@@ -42,15 +42,16 @@ labs:
   - id: lab1c
     key: Lab 1c
     title: Agent router
-    summary: Coordinator and specialist agents, with every model and tool call governed by the gateway.
+    summary: A supervisor and three specialist agents hosted in Foundry, each with its own Entra identity. Agent-to-agent over A2A; every model and tool call governed by the gateway.
     topic: ai-gateway
-    status: planned
+    status: live
     access: free
     level: Advanced
+    url: /ailabs/lab1c/
     learn:
-      - Coordinator plus policy, claims and service agents
-      - Agents call models and tools only through the gateway
-      - End-to-end traces across agents
+      - Deterministic-first supervisor with a model fallback and clarifying questions
+      - Hosted agents with their own identities and least-privilege gateway roles
+      - A2A between agents, and why the supervisor owns conversation context
   - id: lab1d
     key: Lab 1d
     title: Governance

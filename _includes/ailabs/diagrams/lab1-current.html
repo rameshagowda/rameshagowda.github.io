@@ -1,6 +1,6 @@
 <figure class="diagram" aria-label="Lab 1 current state diagram">
 <svg viewBox="0 0 1100 810" role="img" aria-labelledby="lc-t">
-  <title id="lc-t">Current state. Four agents run as Foundry hosted agents, each with its own Entra agent identity. The supervisor calls the policy, claims and service agents over A2A through Foundry. Every model call goes to a gateway model alias and every tool call goes to the agent's own gateway tool server, each carrying that agent's own token.</title>
+  <title id="lc-t">Current state. The supervisor keeps the conversation context in its session (last route, pending clarification, last six turns) and calls specialists statelessly with that transcript. Four agents run as Foundry hosted agents, each with its own Entra agent identity. The supervisor calls the policy, claims and service agents over A2A through Foundry. Every model call goes to a gateway model alias and every tool call goes to the agent's own gateway tool server, each carrying that agent's own token.</title>
   <defs><marker id="lc-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="d-head" d="M0 0L10 5L0 10z"/></marker></defs>
 
   <!-- customer -->
@@ -10,6 +10,12 @@
   <rect class="d-pol" x="20" y="80" width="1060" height="250" rx="16"/>
   <path class="d-a" d="M550 58 V110" marker-end="url(#lc-ar)"/>
   <text class="d-k" x="40" y="102">DOMAIN · FOUNDRY HOSTED AGENTS · OWN ENTRA IDENTITY EACH</text>
+  <rect class="d-warn" x="40" y="110" width="290" height="92" rx="10"/>
+  <text class="d-t" x="54" y="131">Conversation context</text>
+  <text class="d-s" x="54" y="150">session state, stored by the Foundry host</text>
+  <text class="d-s" x="54" y="168">last route · pending clarification</text>
+  <text class="d-s" x="54" y="186">last 6 turns, capped and trimmed</text>
+  <path class="d-a2" d="M332 126 H398" marker-end="url(#lc-ar)"/>
   <rect class="d-box" x="400" y="112" width="300" height="62" rx="12"/><text class="d-t" x="550" y="138" text-anchor="middle">Supervisor · identity D</text><text class="d-s" x="550" y="160" text-anchor="middle">rules first, model fallback</text>
   <rect class="d-box" x="60" y="240" width="240" height="62" rx="12"/><text class="d-t" x="180" y="266" text-anchor="middle">Policy agent · A</text><text class="d-s" x="180" y="288" text-anchor="middle">coverage, read only</text>
   <rect class="d-box" x="430" y="240" width="240" height="62" rx="12"/><text class="d-t" x="550" y="266" text-anchor="middle">Claims agent · B</text><text class="d-s" x="550" y="288" text-anchor="middle">report and track claims</text>
@@ -20,8 +26,8 @@
   <path class="d-a" d="M550 174 V238" marker-end="url(#lc-ar)"/>
   <path class="d-a" d="M600 174 L910 238" marker-end="url(#lc-ar)"/>
   <rect class="d-box" x="745" y="120" width="300" height="50" rx="10"/>
-  <text class="d-t" x="895" y="141" text-anchor="middle">A2A via Foundry = agent router</text>
-  <text class="d-s" x="895" y="160" text-anchor="middle">Entra token + Foundry Agent Consumer role</text>
+  <text class="d-t" x="895" y="141" text-anchor="middle">A2A via Foundry, stateless</text>
+  <text class="d-s" x="895" y="160" text-anchor="middle">each call carries the recent turns</text>
 
   <!-- platform: AI Gateway -->
   <rect class="d-gw" x="20" y="370" width="1060" height="290" rx="16"/>
@@ -63,7 +69,7 @@
 
   <!-- legend -->
   <text class="d-s" x="20" y="778">Solid: agent-to-agent calls (A2A through Foundry, outside the gateway today). Dashed: model and tool calls through the gateway.</text>
-  <text class="d-s" x="20" y="800">Each specialist reaches one model alias and only its own tool server; every gateway call carries that agent's own token.</text>
+  <text class="d-s" x="20" y="800">Specialists keep no conversation state: the supervisor owns context, so a follow-up like "yes" reaches the right agent with the turns it needs.</text>
 </svg>
-<figcaption class="cap">Current state. Azure AI Gateway governs every model and tool call, per agent identity. Its agent (A2A) routing is not available yet ("coming soon"), so agent-to-agent calls go through Foundry's A2A endpoint for now.</figcaption>
+<figcaption class="cap">Current state. Azure AI Gateway governs every model and tool call, per agent identity. Its agent (A2A) routing is not available yet ("coming soon"), so agent-to-agent calls go through Foundry's A2A endpoint for now. Callers need the Foundry Agent Consumer role. Foundry's hosted A2A accepts only fresh messages, so the supervisor owns the conversation context.</figcaption>
 </figure>

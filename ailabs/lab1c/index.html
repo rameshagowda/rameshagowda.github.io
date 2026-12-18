@@ -1,0 +1,121 @@
+---
+layout: ailabs
+lab: lab1c
+title: "Lab 1c: Agent router"
+description: A supervisor and three specialist agents built with Microsoft Agent Framework, hosted in Foundry with their own Entra identities. Agent-to-agent over A2A; every model and tool call governed by Azure AI Gateway.
+---
+<div class="hero"><div class="wrap">
+  <span class="eyebrow">Lab 1c · Agent router</span>
+  <h1>Who answers, and with what rights?</h1>
+  <p class="sub">A supervisor routes each Waterdown Mutual request to a policy, claims or service specialist. Every agent runs under its own Entra identity, and the gateway lets each one reach only its own model alias and its own tool server. Fictional insurer, synthetic data.</p>
+  <div class="cta"><a class="btn" href="#results">Results</a><a class="btn ghost" href="#context">Context design</a><a class="btn ghost" href="#lessons">Lessons</a><a class="btn ghost" href="/ailabs/ai-gateway/#design">See the design</a></div>
+  <div class="stats">
+    <div><b>4</b><span>hosted agents, one codebase</span></div>
+    <div><b>4</b><span>Entra agent identities</span></div>
+    <div><b>2</b><span>gateway roles per specialist</span></div>
+    <div><b>0</b><span>keys anywhere</span></div>
+  </div>
+</div></div>
+
+<section class="blk"><div class="wrap">
+  <h2>Setup</h2>
+  <p class="lede">Agents are the domain layer; the gateway, identities and roles are the platform layer. The gateway has no agent (A2A) routing yet, so the agent-to-agent hop goes through Foundry for now. See the current and future state on the <a href="/ailabs/ai-gateway/#design">design page</a>.</p>
+  <div class="grid">
+    <div class="card"><h3>Agents</h3><p>Microsoft Agent Framework (Python). One file per agent, shared plumbing for the gateway model client and MCP tool server. Runs locally from a terminal or as a Foundry hosted agent.</p></div>
+    <div class="card"><h3>Hosting</h3><p>Foundry hosted agents on the Responses protocol, deployed with <code>azd</code> into an existing project. Each agent gets its own Entra agent identity at deploy time, with no rights until granted.</p></div>
+    <div class="card"><h3>Agent to agent</h3><p>The supervisor calls specialists over A2A v1.0 through Foundry. The caller needs an Entra token and the <em>Foundry Agent Consumer</em> role.</p></div>
+    <div class="card"><h3>Gateway access</h3><p>Agents call tool servers directly with their own token, not through a shared toolbox, so the gateway sees four different callers.</p></div>
+  </div>
+  <div style="overflow-x:auto"><table>
+    <tr><th>Agent</th><th>Model alias</th><th>Tool server</th><th>Other roles</th></tr>
+    <tr><td>Supervisor</td><td><code>fast</code>, only when rules are unsure</td><td>none</td><td>Foundry Agent Consumer</td></tr>
+    <tr><td>Policy</td><td><code>fast</code></td><td><code>wm-policy</code> (read only)</td><td>Monitoring Metrics Publisher</td></tr>
+    <tr><td>Claims</td><td><code>careful</code></td><td><code>wm-claims</code></td><td>Monitoring Metrics Publisher</td></tr>
+    <tr><td>Service</td><td><code>careful</code></td><td><code>wm-service</code> (the only one that can pay)</td><td>Monitoring Metrics Publisher</td></tr>
+  </table></div>
+</div></section>
+
+<section class="blk" id="results"><div class="wrap">
+  <h2>Results</h2>
+
+  <details class="exp" open><summary><span class="n">01</span><h3>One specialist, end to end, locally</h3><span class="pill ok">Run</span></summary><div class="body">
+    <p>The claims agent with the <code>careful</code> alias and the <code>wm-claims</code> tool server, signed in as the developer.</p>
+    <div class="term"><pre><span class="b">$</span> python claims_agent.py "What is the status of claim WM-CL-2001?"
+  -> tool call: wmc_claims_get_claim_status {"claimNo":"WM-CL-2001"}
+claims-agent: Claim WM-CL-2001 status: needs-docs. Missing: photos of damage; plumber invoice.</pre></div>
+    <div class="check"><b>Observed:</b> four gateway calls per question: tool list, model call, tool call, model call. The model chose the tool on its own.</div>
+  </div></details>
+
+  <details class="exp" open><summary><span class="n">02</span><h3>Deterministic-first supervisor</h3><span class="pill ok">Run</span></summary><div class="body">
+    <p>Rules pick the specialist when exactly one team matches. Otherwise one structured call to <code>fast</code> returns route, confidence and a needs-human flag. Vague requests get one clarifying question, complaints go to a human.</p>
+    <table class="spec">
+      <tr><td>Is water damage covered on WM-HO-1042?</td><td>policy, by rule</td></tr>
+      <tr><td>My basement flooded, what do I do?</td><td>claims, by the model</td></tr>
+      <tr><td>File a claim and update my address</td><td>two rules match, the model picks claims</td></tr>
+      <tr><td>This is a scam, I'm calling my lawyer</td><td>human handoff</td></tr>
+      <tr><td>I need some help with my house</td><td>clarifying question</td></tr>
+    </table>
+  </div></details>
+
+  <details class="exp" open><summary><span class="n">03</span><h3>Hosted agent with no roles: the gateway says no</h3><span class="pill ok">Run</span></summary><div class="body">
+    <p>The claims agent deployed to Foundry runs under its own identity, not the developer's.</p>
+    <div class="term"><pre>POST /default/toolservers/wm-claims/mcp  "HTTP/1.1 403 Forbidden"
+Hosted Responses failure (phase=agent initialization, error_type=ToolException)</pre></div>
+    <div class="check"><b>Observed:</b> the agent started, but the gateway refused its unknown identity. After granting exactly <em>AI Gateway Models User</em> on <code>careful</code> and <em>AI Gateway Tools User</em> on <code>wm-claims</code>, it answered correctly.</div>
+  </div></details>
+
+  <details class="exp" open><summary><span class="n">04</span><h3>Three specialists, least privilege each</h3><span class="pill ok">Run</span></summary><div class="body">
+    <p>Policy and service deployed from the same folder, each granted its own alias and tool server only.</p>
+    <div class="check"><b>Observed:</b> all three answered through the gateway. Cold start 15–25 s, warm platform latency under a second.</div>
+  </div></details>
+
+  <details class="exp" open><summary><span class="n">05</span><h3>Supervisor over A2A</h3><span class="pill ok">Run</span></summary><div class="body">
+    <p>A2A enabled on each specialist with an agent card. The hosted supervisor resolves the cards and calls the specialists over JSON-RPC.</p>
+    <div class="check"><b>Observed:</b> customer → supervisor → A2A through Foundry → policy agent → gateway (<code>fast</code> + <code>wm-policy</code>) → answer. Four identities, each with only its own roles.</div>
+  </div></details>
+
+  <details class="exp" open><summary><span class="n">06</span><h3>Follow-up turns ("yes")</h3><span class="pill ok">Fixed</span></summary><div class="body">
+    <p>A payment needs confirmation, so the conversation must survive between turns.</p>
+    <div class="term"><pre>A2A JSON-RPC Error -32099: The requested A2A operation is not supported for this hosted-agent target.</pre></div>
+    <div class="check"><b>Observed:</b> the routing state survived, but continuing the previous A2A task was rejected. Fix: specialists are called statelessly and the supervisor owns the conversation context (next section).</div>
+    <div class="term"><pre>&gt; Pay 100 on WM-HO-1042 for C-1042
+&gt; yes
+[supervisor] Done — I have taken a simulated payment of CAD 100.00 on policy WM-HO-1042. Reference: PAY-AAC5827464.</pre></div>
+    <div class="check"><b>After the fix:</b> same session, the "yes" went back to the service agent with the recent turns attached, and the simulated payment completed (about 28 s warm, 43 s cold for the first turn).</div>
+  </div></details>
+</div></section>
+
+<section class="blk" id="context"><div class="wrap">
+  <h2>Context design: the supervisor owns the conversation</h2>
+  <p class="lede">Specialists keep no conversation state. The supervisor keeps a small context in its session, stored by the Foundry host per conversation, and sends recent turns with every specialist call.</p>
+  <div style="overflow-x:auto"><table>
+    <tr><th>Kept in the supervisor session</th><th>Used for</th></tr>
+    <tr><td>Last route</td><td>A short "yes" or "no" goes back to the specialist that asked</td></tr>
+    <tr><td>Pending clarification</td><td>The original request and the answer are routed together; at most two questions, then a human</td></tr>
+    <tr><td>Last six turns, each trimmed</td><td>Sent with the new message, so the specialist sees what it asked before</td></tr>
+  </table></div>
+  <div class="term"><pre>Turn 1  Customer: Pay 100 on WM-HO-1042 for C-1042      route: service (rule)
+        service-agent: You asked to pay CAD 100.00 ... reply "yes" to confirm.
+Turn 2  Customer: yes                                    route: service (last route)
+        to service-agent: Conversation so far: ... Customer now says: yes</pre></div>
+  <div style="overflow-x:auto"><table>
+    <tr><th></th><th>Specialist keeps context</th><th>Supervisor owns context</th></tr>
+    <tr><td>Works with Foundry hosted A2A</td><td>No</td><td>Yes</td></tr>
+    <tr><td>One place to cap, redact and audit history</td><td>No</td><td>Yes</td></tr>
+    <tr><td>Token cost</td><td>Lower</td><td>A few hundred tokens more per call</td></tr>
+  </table></div>
+  <p>This is short-term context only. Long-term memory across conversations (for example, a customer's preferred contact method) is a separate design question for a later topic.</p>
+</div></section>
+
+<section class="blk" id="lessons"><div class="wrap">
+  <h2>Lessons</h2>
+  <div style="overflow-x:auto"><table>
+    <tr><th>Symptom</th><th>Cause</th><th>What to do</th></tr>
+    <tr><td>Hosted agent fails at startup with 403 on its tool server</td><td>The new agent identity has no gateway role</td><td>Grant roles after the first deploy; the identity only exists then</td></tr>
+    <tr><td>Telemetry export errors (Forbidden)</td><td>The agent identity cannot write to Application Insights</td><td>Grant <em>Monitoring Metrics Publisher</em> on the App Insights resource</td></tr>
+    <tr><td>Role scope "not found" for an alias</td><td>Alias resource names differ from alias names</td><td>List aliases and match the <code>aliasName</code> property</td></tr>
+    <tr><td>Follow-up turn fails with A2A <code>-32099</code></td><td>Foundry hosted A2A accepts only fresh messages</td><td>Call specialists statelessly; the supervisor owns context</td></tr>
+    <tr><td>Portal says no permission to build agents</td><td>Owner manages the resource but has no Foundry data-plane role</td><td>Grant <em>Foundry Project Manager</em> on the project to the deploying identity</td></tr>
+    <tr><td>MCP handshake refused</td><td>New MCP SDKs default to a protocol version the backend does not support</td><td>Force the classic initialize handshake</td></tr>
+  </table></div>
+</div></section>
