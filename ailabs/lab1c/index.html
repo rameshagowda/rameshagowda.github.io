@@ -74,10 +74,14 @@ Hosted Responses failure (phase=agent initialization, error_type=ToolException)<
     <div class="check"><b>Observed:</b> customer → supervisor → A2A through Foundry → policy agent → gateway (<code>fast</code> + <code>wm-policy</code>) → answer. Four identities, each with only its own roles.</div>
   </div></details>
 
-  <details class="exp" open><summary><span class="n">06</span><h3>Follow-up turns ("yes")</h3><span class="pill next">Retest</span></summary><div class="body">
+  <details class="exp" open><summary><span class="n">06</span><h3>Follow-up turns ("yes")</h3><span class="pill ok">Fixed</span></summary><div class="body">
     <p>A payment needs confirmation, so the conversation must survive between turns.</p>
     <div class="term"><pre>A2A JSON-RPC Error -32099: The requested A2A operation is not supported for this hosted-agent target.</pre></div>
     <div class="check"><b>Observed:</b> the routing state survived, but continuing the previous A2A task was rejected. Fix: specialists are called statelessly and the supervisor owns the conversation context (next section).</div>
+    <div class="term"><pre>&gt; Pay 100 on WM-HO-1042 for C-1042
+&gt; yes
+[supervisor] Done — I have taken a simulated payment of CAD 100.00 on policy WM-HO-1042. Reference: PAY-AAC5827464.</pre></div>
+    <div class="check"><b>After the fix:</b> same session, the "yes" went back to the service agent with the recent turns attached, and the simulated payment completed (about 28 s warm, 43 s cold for the first turn).</div>
   </div></details>
 </div></section>
 
