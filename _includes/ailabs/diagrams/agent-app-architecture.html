@@ -1,0 +1,86 @@
+<figure class="diagram" aria-label="Ask WatMu end-to-end architecture">
+<svg viewBox="0 0 1100 700" role="img" aria-labelledby="aa-t">
+  <title id="aa-t">End-to-end architecture. A customer signs in with Entra ID. App Service Easy Auth lets only signed-in, assigned users reach the Ask WatMu app. The app calls one endpoint, the hosted supervisor agent in Foundry, with its own managed identity and the Foundry Agent Consumer role scoped to that one agent. The supervisor keeps the conversation context in its session and calls the policy, claims and service agents over A2A. Every model and tool call goes through the AI Gateway with each agent's own identity. A direct call from the app to the gateway is refused with 403.</title>
+  <defs><marker id="aa-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="d-head" d="M0 0L10 5L0 10z"/></marker></defs>
+
+  <!-- customer + Entra -->
+  <rect class="d-box" x="30" y="40" width="220" height="60" rx="30"/>
+  <text class="d-t" x="140" y="66" text-anchor="middle">Customer</text><text class="d-s" x="140" y="86" text-anchor="middle">browser</text>
+  <rect class="d-soft" x="30" y="150" width="220" height="56" rx="12"/>
+  <text class="d-t" x="140" y="174" text-anchor="middle">Entra ID</text><text class="d-s" x="140" y="194" text-anchor="middle">sign-in, assigned users only</text>
+  <path class="d-a" d="M140 100 V148" marker-end="url(#aa-ar)"/>
+
+  <!-- app layer -->
+  <rect class="d-pol" x="290" y="20" width="780" height="180" rx="16"/>
+  <text class="d-k" x="310" y="44">DOMAIN · APP · AZURE APP SERVICE (LINUX)</text>
+  <rect class="d-box" x="310" y="60" width="230" height="120" rx="12"/>
+  <text class="d-t" x="425" y="92" text-anchor="middle">Easy Auth</text>
+  <text class="d-s" x="425" y="116" text-anchor="middle">sign-in required</text>
+  <text class="d-s" x="425" y="136" text-anchor="middle">passes the user id</text>
+  <text class="d-s" x="425" y="156" text-anchor="middle">to the app in a header</text>
+  <rect class="d-box" x="580" y="60" width="470" height="120" rx="12"/>
+  <text class="d-t" x="815" y="92" text-anchor="middle">Ask WatMu (Python, FastAPI)</text>
+  <text class="d-s" x="815" y="116" text-anchor="middle">chat UI · one Foundry conversation per chat</text>
+  <text class="d-s" x="815" y="136" text-anchor="middle">managed identity · no keys · no gateway role</text>
+  <text class="d-s" x="815" y="156" text-anchor="middle">keeps ids only, never the transcript</text>
+  <path class="d-a" d="M250 70 H308" marker-end="url(#aa-ar)"/>
+  <path class="d-a" d="M540 120 H578" marker-end="url(#aa-ar)"/>
+
+  <!-- app -> supervisor -->
+  <path class="d-a" d="M880 180 V258" marker-end="url(#aa-ar)"/>
+
+  <!-- agent layer -->
+  <rect class="d-pol" x="290" y="230" width="780" height="200" rx="16"/>
+  <text class="d-k" x="310" y="254" style="paint-order:stroke;stroke:var(--card);stroke-width:5px">DOMAIN · AGENTS · FOUNDRY HOSTED, OWN IDENTITY EACH</text>
+  <rect class="d-box" x="660" y="262" width="390" height="70" rx="12"/>
+  <text class="d-t" x="855" y="290" text-anchor="middle">Supervisor agent</text>
+  <text class="d-s" x="855" y="312" text-anchor="middle">the only door the app uses · rules first</text>
+  <rect class="d-warn" x="660" y="348" width="390" height="66" rx="10"/>
+  <text class="d-t" x="676" y="372">Conversation context (session state)</text>
+  <text class="d-s" x="676" y="393">last route · pending question · last 6 entries</text>
+  <rect class="d-box" x="310" y="262" width="270" height="152" rx="12"/>
+  <text class="d-t" x="445" y="292" text-anchor="middle">Specialists</text>
+  <text class="d-s" x="445" y="318" text-anchor="middle">policy · claims · service</text>
+  <text class="d-s" x="445" y="340" text-anchor="middle">stateless, own identities</text>
+  <text class="d-s" x="445" y="362" text-anchor="middle">invisible to the app</text>
+  <path class="d-a" d="M660 297 H582" marker-end="url(#aa-ar)"/>
+  <text class="d-s" x="598" y="286">A2A</text>
+
+  <!-- gateway -->
+  <rect class="d-gw" x="290" y="470" width="780" height="140" rx="16"/>
+  <text class="d-k" x="310" y="494" style="paint-order:stroke;stroke:var(--card);stroke-width:5px">PLATFORM · AI GATEWAY · RBAC PER AGENT IDENTITY</text>
+  <rect class="d-r" x="310" y="510" width="240" height="80" rx="10"/>
+  <text class="d-t" x="430" y="540" text-anchor="middle">Model router</text><text class="d-s" x="430" y="562" text-anchor="middle">fast · careful · summarize</text>
+  <rect class="d-r" x="570" y="510" width="240" height="80" rx="10"/>
+  <text class="d-t" x="690" y="540" text-anchor="middle">Tool router</text><text class="d-s" x="690" y="562" text-anchor="middle">wm-policy · wm-claims · wm-service</text>
+  <rect class="d-soft" x="830" y="510" width="220" height="80" rx="10"/>
+  <text class="d-t" x="940" y="540" text-anchor="middle">Agent router</text><text class="d-s" x="940" y="562" text-anchor="middle">coming soon</text>
+  <path class="d-a2" d="M400 414 V508" marker-end="url(#aa-ar)"/>
+  <path class="d-a2" d="M520 414 L640 508" marker-end="url(#aa-ar)"/>
+  <path class="d-a2" d="M690 414 L548 508" marker-end="url(#aa-ar)"/>
+  <text class="d-s" x="720" y="446">models + tools through the gateway,</text>
+  <text class="d-s" x="720" y="462">each agent with its own identity</text>
+
+  <!-- refused direct path -->
+  <path class="d-a2" d="M1050 150 H1085 V560 H1052" marker-end="url(#aa-ar)" style="stroke:var(--err)"/>
+  <text class="d-s" x="1078" y="455" text-anchor="end" style="fill:var(--err)">403</text>
+
+  <!-- one turn -->
+  <text class="d-t" x="30" y="262">One turn</text>
+  <text class="d-s" x="30" y="288">1 Customer signs in with Entra.</text>
+  <text class="d-s" x="30" y="310">2 Easy Auth lets the request in.</text>
+  <text class="d-s" x="30" y="332">3 App calls the supervisor with its</text>
+  <text class="d-s" x="44" y="350">identity and the conversation id.</text>
+  <text class="d-s" x="30" y="372">4 Supervisor routes, adds context.</text>
+  <text class="d-s" x="30" y="394">5 Specialist calls models and tools</text>
+  <text class="d-s" x="44" y="412">through the gateway.</text>
+  <text class="d-s" x="30" y="434">6 The reply comes back the same way.</text>
+
+  <rect class="d-box" x="895" y="196" width="180" height="46" rx="8"/>
+  <text class="d-s" x="985" y="215" text-anchor="middle">Responses API, Entra token</text>
+  <text class="d-s" x="985" y="233" text-anchor="middle">role scoped to supervisor</text>
+  <text class="d-s" x="30" y="650">Solid: requests between app and agents. Dashed: model and tool calls through the gateway. Red: the app calling the gateway directly is refused.</text>
+  <text class="d-s" x="30" y="674">The app is a domain-layer client. It changes nothing in the platform layer and gets no platform rights.</text>
+</svg>
+<figcaption class="cap">Ask WatMu end to end. The app knows one endpoint, the supervisor. Its managed identity holds a single role, Foundry Agent Consumer, scoped to that one agent, so it cannot call specialists directly and has no route to models or tools. How the gateway routes and governs those calls is covered in the <a href="/ailabs/ai-gateway/">AI Gateway topic</a>.</figcaption>
+</figure>

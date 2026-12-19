@@ -1,0 +1,58 @@
+---
+layout: ailabs
+topic: agent-apps
+title: "Agent apps: architecture and design"
+description: Architecture and design for a signed-in chat app on governed agents. One front door, sessions and context, with the hands-on labs that build it.
+---
+{%- assign t = site.data.ailabs.topics | where: "id", page.topic | first -%}
+{%- assign labs = site.data.ailabs.labs | where: "topic", page.topic -%}
+<div class="hero"><div class="wrap">
+  <span class="eyebrow">Topic · {{ t.name }}</span>
+  <h1>A real app on governed agents</h1>
+  <p class="sub">{{ t.summary }}</p>
+  <div class="cta"><a class="btn" href="#labs">Labs</a><a class="btn ghost" href="#architecture">Architecture</a><a class="btn ghost" href="#design">Design</a><a class="btn ghost" href="/ailabs/ai-gateway/">AI Gateway topic</a></div>
+  <div class="stats">
+    <div><b>1</b><span>endpoint the app may call</span></div>
+    <div><b>1</b><span>role, scoped to one agent</span></div>
+    <div><b>0</b><span>gateway roles for the app</span></div>
+    <div><b>{{ labs.size }}</b><span>labs in this topic</span></div>
+  </div>
+</div></div>
+
+<section class="blk" id="labs"><div class="wrap">
+  <h2>Labs in this topic</h2>
+  <p class="lede">Each lab adds one capability to the same app. Architecture and design follow below.</p>
+  {% include ailabs/lab-cards.html topic=page.topic %}
+</div></section>
+
+<section class="blk" id="architecture"><div class="wrap">
+  <h2><span class="eyebrow">01 · Architecture</span></h2>
+  <h2>The app is a client, not part of the platform</h2>
+  <p class="lede">Ask WatMu is a domain-layer app. It reaches the agents through one door, the supervisor, and never touches models, tools or the gateway. The platform built in the <a href="/ailabs/ai-gateway/">AI Gateway topic</a> stays unchanged and keeps governing every model and tool call.</p>
+  {% include ailabs/diagrams/agent-app-architecture.html %}
+  <h3 style="margin-top:26px">Key decisions</h3>
+  <div style="overflow-x:auto"><table class="spec">
+    <tr><td>One front door</td><td>The app calls only the supervisor's Responses endpoint. Specialists, models and tools are invisible to it, so the agent and gateway layers sit in every path.</td></tr>
+    <tr><td>Identity, not keys</td><td>The app runs as a system-assigned managed identity. Its only role is Foundry Agent Consumer, scoped to the supervisor agent rather than the project, so it cannot call specialists directly.</td></tr>
+    <tr><td>Signed-in users only</td><td>App Service Easy Auth with Entra; only assigned users can sign in. The public site gets replays of real runs, never a live endpoint.</td></tr>
+    <tr><td>Thin app</td><td>Python and FastAPI with server-rendered HTML and a little JavaScript. No build step, no SPA, no secrets in settings.</td></tr>
+    <tr><td>Platform vs domain</td><td>The app adds nothing to the platform layer. Moving it into Terraform and GitHub Actions later is an app-repo change, not a gateway change.</td></tr>
+  </table></div>
+</div></section>
+
+<section class="blk" id="design"><div class="wrap">
+  <h2><span class="eyebrow">02 · Design</span></h2>
+  <h2>Sessions and context</h2>
+  <p class="lede">Agents need context to work: a "yes" means nothing without the question before it. Each chat is one Foundry conversation, which binds one supervisor session, and only the supervisor holds the context.</p>
+  {% include ailabs/diagrams/agent-app-context.html %}
+  <h3 style="margin-top:26px">Short-term context, conversation history, long-term memory</h3>
+  <div style="overflow-x:auto"><table>
+    <tr><th></th><th>Holds</th><th>Lives in</th><th>Lab</th></tr>
+    <tr><td>Context</td><td>Last route, pending question, last 6 transcript entries</td><td>Supervisor session (Foundry host)</td><td>2a, required</td></tr>
+    <tr><td>Conversation history</td><td>The list of a user's chats and their titles</td><td>App store (Table Storage)</td><td>2b, good to have</td></tr>
+    <tr><td>Long-term memory</td><td>Facts about a user across chats, with view and delete</td><td>To be decided (agent, app or platform)</td><td>2c, deferred</td></tr>
+  </table></div>
+  <p>Raising the context window needs no new service, only tokens on every specialist call. Long transcripts make routing noisier and turns slower, so summarizing older turns beats a bigger window.</p>
+</div></section>
+
+{% include ailabs/catalog-js.html %}

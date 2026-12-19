@@ -1,0 +1,144 @@
+---
+layout: ailabs
+lab: lab2a
+title: "Lab 2a: Front door chat app"
+description: Ask WatMu, a signed-in chat app on App Service that calls only the hosted supervisor agent with its managed identity. One Foundry conversation per chat keeps context; every model and tool call stays governed by Azure AI Gateway. Replays of real runs.
+---
+<div class="hero"><div class="wrap">
+  <span class="eyebrow">Lab 2a · Front door chat app</span>
+  <h1>Ask WatMu: one door into governed agents</h1>
+  <p class="sub">A signed-in chat app for Waterdown Mutual on Azure App Service. It calls one endpoint, the hosted supervisor agent, with its own managed identity. Specialists, models and tools stay behind the supervisor and the AI Gateway. Fictional insurer, synthetic data, no real payments.</p>
+  <div class="cta"><a class="btn" href="#replay">Watch a replay</a><a class="btn ghost" href="#results">Results</a><a class="btn ghost" href="#lessons">Lessons</a><a class="btn ghost" href="/ailabs/agent-apps/#architecture">See the design</a></div>
+  <div class="stats">
+    <div><b>1</b><span>endpoint the app calls</span></div>
+    <div><b>1</b><span>role, scoped to the supervisor</span></div>
+    <div><b>0</b><span>gateway roles for the app</span></div>
+    <div><b>~12 s</b><span>warm turn, end to end</span></div>
+  </div>
+</div></div>
+
+<section class="blk"><div class="wrap">
+  <h2>Setup</h2>
+  <p class="lede">The app is the domain layer's client. The platform from the <a href="/ailabs/ai-gateway/">AI Gateway topic</a> (gateway, hosted agents, identities) is unchanged.</p>
+  <div class="grid">
+    <div class="card"><h3>App</h3><p>Python, FastAPI and a little JavaScript on App Service for Linux (B1, Canada East). No build step. Text is rendered as text, never as HTML.</p></div>
+    <div class="card"><h3>Sign-in</h3><p>App Service Easy Auth with Entra. Assignment required, so only named users can sign in. The app reads the user from the Easy Auth headers.</p></div>
+    <div class="card"><h3>Identity</h3><p>System-assigned managed identity. One role: <em>Foundry Agent Consumer</em> on the supervisor agent only. No gateway role, no keys.</p></div>
+    <div class="card"><h3>Session</h3><p>Each chat creates one Foundry conversation and sends its id every turn. Foundry binds one supervisor session to it, which holds the context.</p></div>
+  </div>
+</div></section>
+
+<section class="blk" id="replay"><div class="wrap">
+  <h2>Replay</h2>
+  <p class="lede">Real conversations recorded from the live app by the author and replayed here. Latency is shown as measured; the wait is shortened for watching. The live app is private.</p>
+  <div class="chat-replay">
+    <div class="cr-bar">
+      <select id="cr-pick" aria-label="Recording"></select>
+      <button class="btn" id="cr-play" type="button">Play</button>
+      <button class="btn ghost" id="cr-all" type="button">Show all</button>
+    </div>
+    <div class="cr-head"><b>Ask WatMu</b><span id="cr-meta"></span></div>
+    <div class="cr-log" id="cr-log"><p class="cr-empty">Pick a recording and press Play.</p></div>
+  </div>
+</div></section>
+
+<section class="blk" id="results"><div class="wrap">
+  <h2>Results</h2>
+
+  <details class="exp" open><summary><span class="n">01</span><h3>Sign-in and identity</h3><span class="pill ok">Run</span></summary><div class="body">
+    <p>Easy Auth sends unsigned users to Entra; only the assigned account gets in. The app calls the supervisor with a token for <code>https://ai.azure.com/.default</code> from its managed identity.</p>
+    <div class="check"><b>Observed:</b> first message answered with no keys anywhere. The app's identity holds one role on one agent.</div>
+  </div></details>
+
+  <details class="exp" open><summary><span class="n">02</span><h3>Scope the role to one agent</h3><span class="pill ok">Run</span></summary><div class="body">
+    <p>The portal offers Foundry Agent Consumer only at the Foundry account scope, which would let the app call every agent. Agent scope is set with the CLI.</p>
+    <div class="term"><pre>az role assignment create --assignee-object-id &lt;app-principal-id&gt; \
+  --assignee-principal-type ServicePrincipal \
+  --role "Foundry Agent Consumer" \
+  --scope ".../accounts/&lt;foundry&gt;/projects/&lt;project&gt;/agents/supervisor"</pre></div>
+    <div class="check"><b>Observed:</b> the app reaches the supervisor and nothing else. Specialists stay reachable only by the supervisor's own identity.</div>
+  </div></details>
+
+  <details class="exp" open><summary><span class="n">03</span><h3>Context across turns</h3><span class="pill ok">Run</span></summary><div class="body">
+    <p>Each chat creates a Foundry conversation and passes it on every turn (fallback: chain each turn to the previous response id). A follow-up "yes" must reach the specialist that asked.</p>
+    <div class="check"><b>Observed:</b> Foundry accepted the conversation; the supervisor session carried the last route and recent turns, so short follow-ups landed with the right specialist. About 12 to 15 s per warm turn.</div>
+  </div></details>
+
+  <details class="exp" open><summary><span class="n">04</span><h3>Yes/No buttons from reply text</h3><span class="pill ok">Fixed</span></summary><div class="body">
+    <p>Until the supervisor returns structured metadata (Lab 2b), the app guesses when a reply wants a yes or no.</p>
+    <div class="check"><b>Observed:</b> buttons appeared on a reply that asked for details <em>and</em> mentioned confirming, so "yes" was ambiguous. Fix: show buttons only when the last sentence asks to confirm and nothing else is asked. The service agent now asks one thing per reply.</div>
+  </div></details>
+
+  <details class="exp" open><summary><span class="n">05</span><h3>"Talk to a person"</h3><span class="pill ok">Fixed</span></summary><div class="body">
+    <p>The supervisor sent this to the routing model, which asked a clarifying question instead of handing off, and the service agent offered a live transfer it cannot make.</p>
+    <div class="check"><b>Fix:</b> a rule hands off on "talk to a person" with no model call, and the service agent no longer offers transfers.</div>
+  </div></details>
+
+  <details class="exp" open><summary><span class="n">06</span><h3>The app calls the gateway directly</h3><span class="pill next">Next</span></summary><div class="body">
+    <p>A built-in probe calls the gateway's model endpoint with the app's own identity. With no gateway role it must be refused.</p>
+    <div class="check"><b>Expected:</b> 403 from the gateway.</div>
+  </div></details>
+</div></section>
+
+<section class="blk" id="lessons"><div class="wrap">
+  <h2>Lessons</h2>
+  <div style="overflow-x:auto"><table>
+    <tr><th>Symptom</th><th>Cause</th><th>What to do</th></tr>
+    <tr><td>Foundry Agent Consumer missing in the project's IAM</td><td>The portal offers it only at account scope</td><td>Assign it with the CLI at project or agent scope</td></tr>
+    <tr><td>Portal can't enable Application Insights for the app</td><td>Code-less monitoring isn't offered for this runtime and region</td><td>Use the OpenTelemetry SDK with Entra ingestion and grant Monitoring Metrics Publisher</td></tr>
+    <tr><td>Context lost between turns</td><td>An agent session id alone keeps the sandbox, not the history</td><td>Send a conversation id (or previous response id) every turn</td></tr>
+    <tr><td>All users share one Foundry identity</td><td>The app calls Foundry as itself</td><td>Per-user isolation needs a custom role with the user-impersonation data action (Lab 2b)</td></tr>
+    <tr><td>Old page script after a deploy</td><td>Browser cache</td><td>Version static asset URLs per deploy</td></tr>
+  </table></div>
+</div></section>
+
+<script>
+(() => {
+  const base = "{{ '/ailabs/lab2a/recordings/' | relative_url }}";
+  const pick = document.getElementById("cr-pick"), log = document.getElementById("cr-log"), meta = document.getElementById("cr-meta");
+  let rec = null, timer = null;
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const tagFor = (t) => t.kind === "handoff" ? ["human handoff", "hand"] : t.kind === "error" ? ["error", "bad"] : [t.agent || "supervisor", "sup"];
+  function bubble(t, part) {
+    if (part === "u") { log.append(el("div", "cr-m cr-u", t.user)); return; }
+    const [label, cls] = tagFor(t);
+    const b = el("div", "cr-m cr-a" + (t.kind === "handoff" ? " cr-hand" : ""));
+    b.append(el("span", "cr-tag " + cls, label), el("div", "", t.kind === "empty" ? "(no text came back for this turn)" : t.reply));
+    if (t.kind === "confirm") { const k = el("div", "cr-btns"); k.append(el("span", "cr-yes", "Yes"), el("span", "cr-no", "No")); b.append(k); }
+    if (t.elapsed_ms) b.append(el("div", "cr-lat", (t.elapsed_ms / 1000).toFixed(1) + " s"));
+    log.append(b);
+  }
+  function stop() { clearTimeout(timer); timer = null; }
+  function reset() { stop(); log.replaceChildren(); }
+  function showAll() { if (!rec) return; reset(); rec.turns.forEach(t => { bubble(t, "u"); bubble(t, "a"); }); }
+  function play() {
+    if (!rec) return; reset();
+    let i = 0;
+    const step = () => {
+      if (i >= rec.turns.length) return;
+      const t = rec.turns[i++];
+      bubble(t, "u");
+      const wait = el("div", "cr-m cr-a cr-wait", "WatMu is working on it…"); log.append(wait);
+      log.scrollTop = log.scrollHeight;
+      timer = setTimeout(() => { wait.remove(); bubble(t, "a"); log.scrollTop = log.scrollHeight; timer = setTimeout(step, 900); },
+                         Math.min(Math.max((t.elapsed_ms || 2000) / 8, 900), 3000));
+    };
+    step();
+  }
+  async function load(file) {
+    stop();
+    const r = await fetch(base + file); rec = await r.json();
+    meta.textContent = `${rec.title} · ${rec.turns.length} turns · recorded ${rec.recorded_at.slice(0, 10)}`;
+    log.replaceChildren(el("p", "cr-empty", "Press Play to replay, or Show all."));
+  }
+  fetch(base + "index.json").then(r => r.json()).then(ix => {
+    const list = ix.recordings || [];
+    if (!list.length) { log.replaceChildren(el("p", "cr-empty", "Recordings are coming soon.")); return; }
+    list.forEach(x => { const o = el("option", "", x.label); o.value = x.file; pick.append(o); });
+    pick.onchange = () => load(pick.value);
+    load(list[0].file);
+  });
+  document.getElementById("cr-play").onclick = play;
+  document.getElementById("cr-all").onclick = showAll;
+})();
+</script>
