@@ -52,3 +52,44 @@
   .ade-d { font-size: .86rem; opacity: .95; line-height: 1.45; }
   @media (max-width: 768px) { .ade-strip { grid-template-columns: 1fr; } .ade-step::after { display: none; } }
 </style>
+{%- comment -%}
+  AI Labs topics in the right-hand panel (desktop only; the theme hides the panel below 1200px).
+  Rendered from _data/ailabs.yml at build time and moved into the panel by script, so no theme
+  layout or include is copied or overridden: theme upgrades keep working.
+{%- endcomment -%}
+<template id="ailabs-panel-tpl">
+  <section id="access-ailabs">
+    <h2 class="panel-heading">AI Labs</h2>
+    <div class="ailabs-mini">
+      {%- for t in site.data.ailabs.topics -%}
+        {%- if t.status != 'archived' -%}
+        {%- assign tl = site.data.ailabs.labs | where: "topic", t.id -%}
+        {%- assign tlive = tl | where: "status", "live" -%}
+        <a class="ailabs-mini-card" href="{{ t.url | relative_url }}">
+          <span class="ico">{{ t.icon | default: "◆" }}</span>
+          <span class="txt"><b>{{ t.name }}</b><small>{{ tlive.size }} of {{ tl.size }} labs live</small></span>
+        </a>
+        {%- endif -%}
+      {%- endfor -%}
+      <a class="ailabs-mini-all" href="{{ '/ailabs/' | relative_url }}">All topics and labs →</a>
+    </div>
+  </section>
+</template>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    var access = document.querySelector("#panel-wrapper .access"), tpl = document.getElementById("ailabs-panel-tpl");
+    if (access && tpl && !document.getElementById("access-ailabs")) access.appendChild(tpl.content.cloneNode(true));
+  });
+</script>
+<style>
+  .ailabs-mini { display: flex; flex-direction: column; gap: .55rem; margin: .9rem 1rem .25rem 0; }
+  .ailabs-mini-card { display: flex; align-items: center; gap: .65rem; padding: .6rem .7rem; border-radius: .65rem;
+    border: 1px solid var(--main-border-color); text-decoration: none !important; transition: border-color .15s, transform .15s; }
+  .ailabs-mini-card:hover { border-color: #7b61ff; transform: translateY(-1px); }
+  .ailabs-mini-card .ico { width: 2rem; height: 2rem; flex: none; display: grid; place-items: center; border-radius: .5rem;
+    color: #fff; background: linear-gradient(135deg, #2f80ed, #7b61ff); font-size: .95rem; }
+  .ailabs-mini-card .txt { display: flex; flex-direction: column; line-height: 1.25; }
+  .ailabs-mini-card b { font-size: .9rem; color: var(--heading-color, inherit); }
+  .ailabs-mini-card small { font-size: .75rem; opacity: .8; }
+  .ailabs-mini-all { font-size: .85rem; font-weight: 600; margin-top: .15rem; }
+</style>
