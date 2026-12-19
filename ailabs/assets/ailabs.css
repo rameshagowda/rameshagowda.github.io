@@ -169,3 +169,23 @@ a.topic-card:hover{border-color:var(--acc);transform:translateY(-3px)}
 .d-a2{stroke:var(--mut);stroke-width:1.5;fill:none;stroke-dasharray:5 4}
 .d-head{fill:var(--acc2)}
 .topic-card .foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.topic-card .go{font-size:14px;font-weight:700;color:var(--acc)}
+/* Lab 2a chat replay */
+.chat-replay{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.cr-bar{display:flex;gap:8px;flex-wrap:wrap;padding:12px;border-bottom:1px solid var(--line);background:var(--bg2)}
+.cr-bar select{flex:1;min-width:220px;background:var(--in);color:var(--txt);border:1px solid var(--line);border-radius:9px;padding:7px 10px;font:inherit}
+.cr-head{display:flex;justify-content:space-between;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);font-size:14px}
+.cr-head span{color:var(--mut);font-size:12.5px}
+.cr-log{display:flex;flex-direction:column;gap:12px;padding:18px 16px;min-height:260px;max-height:560px;overflow-y:auto}
+.cr-empty{color:var(--mut);margin:auto}
+.cr-m{max-width:78%;padding:10px 13px;border-radius:12px;line-height:1.5;white-space:pre-wrap;word-wrap:break-word;font-size:14.5px}
+.cr-u{align-self:flex-end;background:var(--acc);color:#fff;border-bottom-right-radius:3px}
+.cr-a{align-self:flex-start;background:var(--bg2);border:1px solid var(--line);border-bottom-left-radius:3px}
+.cr-hand{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,var(--card))}
+.cr-wait{color:var(--mut);font-style:italic}
+.cr-tag{display:inline-block;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:99px;margin-bottom:5px}
+.cr-tag.sup{color:var(--acc2);background:color-mix(in srgb,var(--acc2) 14%,transparent)}
+.cr-tag.hand{color:var(--warn);background:color-mix(in srgb,var(--warn) 16%,transparent)}
+.cr-tag.bad{color:var(--err);background:color-mix(in srgb,var(--err) 14%,transparent)}
+.cr-btns{display:flex;gap:8px;margin-top:8px}.cr-btns span{font-size:13px;font-weight:600;padding:4px 12px;border-radius:7px;border:1px solid var(--line);opacity:.75}
+.cr-yes{background:var(--ok);color:#fff;border-color:var(--ok)!important}
+.cr-lat{font:12px ui-monospace,monospace;color:var(--mut);margin-top:6px}

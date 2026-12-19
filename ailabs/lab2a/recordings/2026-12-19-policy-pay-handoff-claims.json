@@ -1,0 +1,59 @@
+{
+  "app": "Ask WatMu",
+  "lab": "2a",
+  "recorded_at": "2026-12-19T14:38:05.095Z",
+  "title": "What is my deductible on WM-HO-1042?",
+  "session_mode": "conversation",
+  "context": "supervisor keeps the last 6 transcript entries (3 exchanges)",
+  "note": "Fictional insurer Waterdown Mutual, synthetic data, no real payments.",
+  "turns": [
+    {
+      "user": "What is my deductible on WM-HO-1042?",
+      "kind": "answer",
+      "agent": "supervisor",
+      "reply": "Deductible: 1,000 per claim.",
+      "elapsed_ms": 33182,
+      "status": "completed"
+    },
+    {
+      "user": "Pay 100 on WM-H0-1042 for C-1042",
+      "kind": "answer",
+      "agent": "supervisor",
+      "reply": "You want to pay $100 on policy WM-H0-1042 for customer C-1042. Confirm yes to proceed.",
+      "elapsed_ms": 24334,
+      "status": "completed"
+    },
+    {
+      "user": "Yes",
+      "kind": "answer",
+      "agent": "supervisor",
+      "reply": "I can't find policy \"WM-H0-1042\" in our system. Please confirm the correct policy number to proceed with the $100 payment.",
+      "elapsed_ms": 15162,
+      "status": "completed"
+    },
+    {
+      "user": "Talk to a person",
+      "kind": "handoff",
+      "agent": "supervisor",
+      "reply": "I'll pass this to a Waterdown Mutual team member who will contact you.",
+      "elapsed_ms": 1529,
+      "status": "completed"
+    },
+    {
+      "user": "What is the status of claim WM-CL-2001?",
+      "kind": "answer",
+      "agent": "supervisor",
+      "reply": "Claim WM-CL-2001 (policy WM-HO-1042, peril: water) status: needs-docs.  \nAdjuster: A. Ferris.  \nMissing documents: photos of damage; plumber invoice.\n\nWould you like me to request those missing documents now?",
+      "elapsed_ms": 14671,
+      "status": "completed"
+    },
+    {
+      "user": "Yes",
+      "kind": "answer",
+      "agent": "supervisor",
+      "reply": "Done — I've requested the missing documents for claim WM-CL-2001: photos of damage and the plumber invoice. Status remains needs-docs and the adjuster is A. Ferris.",
+      "elapsed_ms": 19054,
+      "status": "completed"
+    }
+  ]
+}

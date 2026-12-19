@@ -11,6 +11,13 @@ topics:
     status: live
     summary: One governed gateway in front of every model, tool and agent. Routing, identity, policy and observability for Waterdown Mutual.
     url: /ailabs/ai-gateway/
+  - id: agent-apps
+    name: Agent apps
+    icon: "💬"
+    tagline: A real signed-in chat app on governed agents. Sessions, context and memory, end to end.
+    status: live
+    summary: Ask WatMu, a signed-in chat app for Waterdown Mutual. One front door (the supervisor agent), every model and tool hop still governed by the AI Gateway, and conversations that keep context.
+    url: /ailabs/agent-apps/
 
 labs:
   - id: lab1a
@@ -64,3 +71,50 @@ labs:
       - Token and request limits per caller
       - Content safety and audit trail
       - Cost attribution by caller and model
+  - id: lab2a
+    key: Lab 2a
+    title: Front door chat app
+    summary: Ask WatMu on App Service. Entra sign-in, a managed identity that may call only the supervisor agent, one Foundry conversation per chat, and replays of real runs.
+    topic: agent-apps
+    status: live
+    access: free
+    level: Intermediate
+    url: /ailabs/lab2a/
+    learn:
+      - Put a signed-in app in front of hosted agents with Easy Auth and a managed identity
+      - Scope Foundry Agent Consumer to one agent, so the app cannot reach specialists or the gateway
+      - Keep context across turns with one Foundry conversation per chat
+  - id: lab2b
+    key: Lab 2b
+    title: Conversation history
+    summary: Route metadata from the supervisor (which agent, alias and tool answered), a lab view per turn and a saved conversation list per user.
+    topic: agent-apps
+    status: next
+    access: free
+    level: Intermediate
+    learn:
+      - Return structured route metadata instead of parsing reply text
+      - Persist conversation lists per user in Table Storage
+      - Per-user session isolation in Foundry
+  - id: lab2c
+    key: Lab 2c
+    title: Long-term memory
+    summary: Facts that carry across conversations, per user, with view and delete. Deferred for now.
+    topic: agent-apps
+    status: planned
+    access: free
+    level: Advanced
+    learn:
+      - Short-term context vs long-term memory
+      - Where memory lives (agent, app or platform) and who governs it
+  - id: lab2d
+    key: Lab 2d
+    title: Evaluate
+    summary: Scripted conversations with pass or fail on routing and answers, plus cost and latency per turn.
+    topic: agent-apps
+    status: planned
+    access: free
+    level: Intermediate
+    learn:
+      - Regression tests for routing and answers
+      - Cost and latency per turn

@@ -1,0 +1,61 @@
+<figure class="diagram" aria-label="Where conversation state lives">
+<svg viewBox="0 0 1100 420" role="img" aria-labelledby="ac-t">
+  <title id="ac-t">Where conversation state lives. The browser tab shows the chat for this visit. The app maps each chat to a Foundry conversation, per signed-in user, in memory. The Foundry conversation stores message history and binds one supervisor session. The supervisor session holds the context: last route, pending question and the last six transcript entries; it is suspended after 15 idle minutes and kept up to 30 days. Specialists keep no conversation state and receive the recent turns with every call. Lab 2b adds a saved conversation list; long-term memory, Lab 2c, is deferred.</title>
+  <defs><marker id="ac-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="d-head" d="M0 0L10 5L0 10z"/></marker></defs>
+
+  <text class="d-k" x="20" y="26">ONE CHAT, FIVE PLACES · LEFT TO RIGHT ON EVERY TURN</text>
+
+  <rect class="d-box" x="20" y="44" width="196" height="170" rx="12"/>
+  <text class="d-t" x="118" y="74" text-anchor="middle">Browser tab</text>
+  <text class="d-s" x="118" y="100" text-anchor="middle">renders the chat</text>
+  <text class="d-s" x="118" y="120" text-anchor="middle">this visit's transcript</text>
+  <text class="d-s" x="118" y="190" text-anchor="middle">until refresh</text>
+
+  <rect class="d-box" x="236" y="44" width="196" height="170" rx="12"/>
+  <text class="d-t" x="334" y="74" text-anchor="middle">Ask WatMu app</text>
+  <text class="d-s" x="334" y="100" text-anchor="middle">chat id → conversation id</text>
+  <text class="d-s" x="334" y="120" text-anchor="middle">per signed-in user</text>
+  <text class="d-s" x="334" y="140" text-anchor="middle">ids only, no transcript</text>
+  <text class="d-s" x="334" y="190" text-anchor="middle">until restart (2a)</text>
+
+  <rect class="d-box" x="452" y="44" width="196" height="170" rx="12"/>
+  <text class="d-t" x="550" y="74" text-anchor="middle">Foundry conversation</text>
+  <text class="d-s" x="550" y="100" text-anchor="middle">message history</text>
+  <text class="d-s" x="550" y="120" text-anchor="middle">binds one agent session</text>
+  <text class="d-s" x="550" y="190" text-anchor="middle">retention not documented</text>
+
+  <rect class="d-warn" x="668" y="44" width="196" height="170" rx="12"/>
+  <text class="d-t" x="766" y="74" text-anchor="middle">Supervisor session</text>
+  <text class="d-s" x="766" y="100" text-anchor="middle">last route</text>
+  <text class="d-s" x="766" y="120" text-anchor="middle">pending question</text>
+  <text class="d-s" x="766" y="140" text-anchor="middle">last 6 entries (3 exchanges)</text>
+  <text class="d-s" x="766" y="180" text-anchor="middle">idle suspend 15 min</text>
+  <text class="d-s" x="766" y="198" text-anchor="middle">kept up to 30 days</text>
+
+  <rect class="d-box" x="884" y="44" width="196" height="170" rx="12"/>
+  <text class="d-t" x="982" y="74" text-anchor="middle">Specialists</text>
+  <text class="d-s" x="982" y="100" text-anchor="middle">no conversation state</text>
+  <text class="d-s" x="982" y="120" text-anchor="middle">get the recent turns</text>
+  <text class="d-s" x="982" y="140" text-anchor="middle">with every A2A call</text>
+  <text class="d-s" x="982" y="190" text-anchor="middle">one request</text>
+
+  <path class="d-a" d="M216 129 H234" marker-end="url(#ac-ar)"/>
+  <path class="d-a" d="M432 129 H450" marker-end="url(#ac-ar)"/>
+  <path class="d-a" d="M648 129 H666" marker-end="url(#ac-ar)"/>
+  <path class="d-a" d="M864 129 H882" marker-end="url(#ac-ar)"/>
+  <line x1="20" y1="166" x2="1080" y2="166" class="d-a2" style="stroke-dasharray:2 6"/>
+  <text class="d-k" x="20" y="236">ABOVE THE DOTS: WHAT IT HOLDS · BELOW: HOW LONG IT LIVES</text>
+
+  <rect class="d-soft" x="236" y="262" width="196" height="76" rx="12" style="stroke-dasharray:6 4"/>
+  <text class="d-t" x="334" y="290" text-anchor="middle">2b · conversation list</text>
+  <text class="d-s" x="334" y="312" text-anchor="middle">saved per user, survives restarts</text>
+
+  <rect class="d-soft" x="668" y="262" width="412" height="76" rx="12" style="stroke-dasharray:6 4"/>
+  <text class="d-t" x="874" y="290" text-anchor="middle">2c · long-term memory (deferred)</text>
+  <text class="d-s" x="874" y="312" text-anchor="middle">facts across conversations, per user, with view and delete</text>
+
+  <text class="d-s" x="20" y="374">Context is short-term: the supervisor's last 6 transcript entries, cut to 800 characters each. More context costs tokens on every call; summarizing beats a bigger window.</text>
+  <text class="d-s" x="20" y="396">Sessions are per conversation, not per login. All users reach Foundry as the app's identity, so per-user isolation in Foundry is a 2b item.</text>
+</svg>
+<figcaption class="cap">Where conversation state lives. Only the supervisor session holds context; the app keeps ids, the specialists keep nothing. Dashed boxes are later labs.</figcaption>
+</figure>
