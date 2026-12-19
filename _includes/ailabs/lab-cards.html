@@ -9,7 +9,7 @@
     <p>{{ l.summary }}</p>
     <div class="foot">
       <span>{% case l.status %}{% when 'live' %}<span class="pill ok">Available</span>{% when 'next' %}<span class="pill next">Up next</span>{% else %}<span class="pill">Planned</span>{% endcase %}{% if l.access == 'premium' %}<span class="pill prem">Premium</span>{% endif %}</span>
-      <span class="go">{% if l.url %}Open lab →{% else %}Details →{% endif %}</span>
+      <span class="go">{% if l.replay %}<a class="replay-link" href="{{ l.replay | relative_url }}">▶ Replay</a> {% endif %}{% if l.url %}Open lab →{% else %}Details →{% endif %}</span>
     </div>
   </article>
   {% endfor %}

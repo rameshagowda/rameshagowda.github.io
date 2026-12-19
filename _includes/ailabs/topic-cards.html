@@ -7,7 +7,7 @@
     <div class="tc-top"><span class="tc-ico">{{ t.icon | default: "◆" }}</span>{% if t.status == 'live' %}<span class="pill ok">Open</span>{% else %}<span class="pill">Coming</span>{% endif %}</div>
     <h3>{{ t.name }}</h3>
     <p>{{ t.tagline | default: t.summary }}</p>
-    <ul class="tc-labs">{% for l in tl %}<li><span>{{ l.key }}</span>{{ l.title }}{% if l.status == 'live' %}<i class="ok">●</i>{% endif %}</li>{% endfor %}</ul>
+    <ul class="tc-labs">{% for l in tl %}<li><span>{{ l.key }}</span>{{ l.title }}{% if l.replay %} <em class="rp">▶ replay</em>{% endif %}{% if l.status == 'live' %}<i class="ok">●</i>{% endif %}</li>{% endfor %}</ul>
     <div class="foot"><span class="note">{{ tl.size }} labs · {{ tlive.size }} available</span><span class="go">Explore topic →</span></div>
   </a>
   {% endfor %}

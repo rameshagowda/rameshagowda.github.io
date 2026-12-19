@@ -27,6 +27,6 @@
   [].forEach.call(dr.querySelectorAll("[data-close]"),function(e){e.onclick=close;});
   document.addEventListener("keydown",function(e){if(e.key==="Escape")close();});
   cards.forEach(function(c){function go(){if(c.dataset.url)location.href=c.dataset.url;else open(c.dataset.id);}
-    c.onclick=go;c.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();go();}};});
+    c.onclick=function(e){if(e.target.closest("a"))return;go();};c.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();go();}};});
 })();
 </script>

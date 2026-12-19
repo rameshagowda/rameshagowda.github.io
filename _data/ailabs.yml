@@ -14,9 +14,9 @@ topics:
   - id: agent-apps
     name: Agent apps
     icon: "💬"
-    tagline: A real signed-in chat app on governed agents. Sessions, context and memory, end to end.
+    tagline: Enterprise patterns for a real chat app on governed agents. Entra sign-in, managed identities, sessions and context.
     status: live
-    summary: Ask WatMu, a signed-in chat app for Waterdown Mutual. One front door (the supervisor agent), every model and tool hop still governed by the AI Gateway, and conversations that keep context.
+    summary: Ask WatMu, a chat app for Waterdown Mutual built on enterprise patterns. Entra identity at every hop, from the user's sign-in to each agent's model and tool call, one front door (the supervisor agent), and conversations that keep context.
     url: /ailabs/agent-apps/
 
 labs:
@@ -80,6 +80,7 @@ labs:
     access: free
     level: Intermediate
     url: /ailabs/lab2a/
+    replay: /ailabs/lab2a/#replay
     learn:
       - Put a signed-in app in front of hosted agents with Easy Auth and a managed identity
       - Scope Foundry Agent Consumer to one agent, so the app cannot reach specialists or the gateway

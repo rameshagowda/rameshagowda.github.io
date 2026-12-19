@@ -7,8 +7,8 @@ description: Ask WatMu, a signed-in chat app on App Service that calls only the 
 <div class="hero"><div class="wrap">
   <span class="eyebrow">Lab 2a · Front door chat app</span>
   <h1>Ask WatMu: one door into governed agents</h1>
-  <p class="sub">A signed-in chat app for Waterdown Mutual on Azure App Service. It calls one endpoint, the hosted supervisor agent, with its own managed identity. Specialists, models and tools stay behind the supervisor and the AI Gateway. Fictional insurer, synthetic data, no real payments.</p>
-  <div class="cta"><a class="btn" href="#replay">Watch a replay</a><a class="btn ghost" href="#results">Results</a><a class="btn ghost" href="#lessons">Lessons</a><a class="btn ghost" href="/ailabs/agent-apps/#architecture">See the design</a></div>
+  <p class="sub">An enterprise-pattern chat app for Waterdown Mutual on Azure App Service. Users sign in with Entra ID; the app, every agent and every hop authenticate with Entra identities, never keys. The app calls one endpoint, the hosted supervisor agent. Specialists, models and tools stay behind the supervisor and the AI Gateway. Fictional insurer, synthetic data, no real payments.</p>
+  <div class="cta"><a class="btn" href="#replay">▶ Watch the replay</a><a class="btn ghost" href="#identity">Entra at every hop</a><a class="btn ghost" href="#results">Results</a><a class="btn ghost" href="#lessons">Lessons</a><a class="btn ghost" href="/ailabs/agent-apps/#architecture">See the design</a></div>
   <div class="stats">
     <div><b>1</b><span>endpoint the app calls</span></div>
     <div><b>1</b><span>role, scoped to the supervisor</span></div>
@@ -16,17 +16,6 @@ description: Ask WatMu, a signed-in chat app on App Service that calls only the 
     <div><b>15–33 s</b><span>per specialist turn, end to end</span></div>
   </div>
 </div></div>
-
-<section class="blk"><div class="wrap">
-  <h2>Setup</h2>
-  <p class="lede">The app is the domain layer's client. The platform from the <a href="/ailabs/ai-gateway/">AI Gateway topic</a> (gateway, hosted agents, identities) is unchanged.</p>
-  <div class="grid">
-    <div class="card"><h3>App</h3><p>Python, FastAPI and a little JavaScript on App Service for Linux (B1, Canada East). No build step. Text is rendered as text, never as HTML.</p></div>
-    <div class="card"><h3>Sign-in</h3><p>App Service Easy Auth with Entra. Assignment required, so only named users can sign in. The app reads the user from the Easy Auth headers.</p></div>
-    <div class="card"><h3>Identity</h3><p>System-assigned managed identity. One role: <em>Foundry Agent Consumer</em> on the supervisor agent only. No gateway role, no keys.</p></div>
-    <div class="card"><h3>Session</h3><p>Each chat creates one Foundry conversation and sends its id every turn. Foundry binds one supervisor session to it, which holds the context.</p></div>
-  </div>
-</div></section>
 
 <section class="blk" id="replay"><div class="wrap">
   <h2>Replay</h2>
@@ -40,6 +29,24 @@ description: Ask WatMu, a signed-in chat app on App Service that calls only the 
     <div class="cr-head"><b>Ask WatMu</b><span id="cr-meta"></span></div>
     <div class="cr-log" id="cr-log"><p class="cr-empty">Pick a recording and press Play.</p></div>
   </div>
+</div></section>
+
+<section class="blk"><div class="wrap">
+  <h2>Setup</h2>
+  <p class="lede">The app is the domain layer's client. The platform from the <a href="/ailabs/ai-gateway/">AI Gateway topic</a> (gateway, hosted agents, identities) is unchanged.</p>
+  <div class="grid">
+    <div class="card"><h3>App</h3><p>Python, FastAPI and a little JavaScript on App Service for Linux (B1, Canada East). No build step. Text is rendered as text, never as HTML.</p></div>
+    <div class="card"><h3>Sign-in</h3><p>App Service Easy Auth with Entra. Assignment required, so only named users can sign in. The app reads the user from the Easy Auth headers.</p></div>
+    <div class="card"><h3>Identity</h3><p>System-assigned managed identity. One role: <em>Foundry Agent Consumer</em> on the supervisor agent only. No gateway role, no keys.</p></div>
+    <div class="card"><h3>Session</h3><p>Each chat creates one Foundry conversation and sends its id every turn. Foundry binds one supervisor session to it, which holds the context.</p></div>
+  </div>
+</div></section>
+
+
+<section class="blk" id="identity"><div class="wrap">
+  <h2>Enterprise pattern: Entra identity at every hop</h2>
+  <p class="lede">The same identity plane secures people, the app and the agents. Each hop below is a separate Entra principal with its own least-privilege role, so a leaked page, a compromised app or a misbehaving agent can reach only what its role names.</p>
+  {% include ailabs/agent-app-identity.html %}
 </div></section>
 
 <section class="blk" id="results"><div class="wrap">
