@@ -8,14 +8,14 @@ description: Architecture and design for a signed-in chat app on governed agents
 {%- assign labs = site.data.ailabs.labs | where: "topic", page.topic -%}
 <div class="hero"><div class="wrap">
   <span class="eyebrow">Topic · {{ t.name }}</span>
-  <h1>A real app on governed agents</h1>
+  <h1>Enterprise patterns for agent apps</h1>
   <p class="sub">{{ t.summary }}</p>
-  <div class="cta"><a class="btn" href="#labs">Labs</a><a class="btn ghost" href="#architecture">Architecture</a><a class="btn ghost" href="#design">Design</a><a class="btn ghost" href="/ailabs/ai-gateway/">AI Gateway topic</a></div>
+  <div class="cta"><a class="btn" href="/ailabs/lab2a/#replay">▶ Watch the replay</a><a class="btn ghost" href="#labs">Labs</a><a class="btn ghost" href="#identity">Entra at every hop</a><a class="btn ghost" href="/ailabs/ai-gateway/">AI Gateway topic</a></div>
   <div class="stats">
     <div><b>1</b><span>endpoint the app may call</span></div>
     <div><b>1</b><span>role, scoped to one agent</span></div>
     <div><b>0</b><span>gateway roles for the app</span></div>
-    <div><b>{{ labs.size }}</b><span>labs in this topic</span></div>
+    <div><b>0</b><span>API keys in the path</span></div>
   </div>
 </div></div>
 
@@ -30,11 +30,14 @@ description: Architecture and design for a signed-in chat app on governed agents
   <h2>The app is a client, not part of the platform</h2>
   <p class="lede">Ask WatMu is a domain-layer app. It reaches the agents through one door, the supervisor, and never touches models, tools or the gateway. The platform built in the <a href="/ailabs/ai-gateway/">AI Gateway topic</a> stays unchanged and keeps governing every model and tool call.</p>
   {% include ailabs/diagrams/agent-app-architecture.html %}
+  <h3 style="margin-top:26px" id="identity">Entra identity at every hop</h3>
+  <p>An enterprise pattern, not a demo shortcut: people sign in with Entra ID, and the app and every agent call the next hop with their own Entra identity and a role scoped to exactly what they need.</p>
+  {% include ailabs/agent-app-identity.html %}
   <h3 style="margin-top:26px">Key decisions</h3>
   <div style="overflow-x:auto"><table class="spec">
     <tr><td>One front door</td><td>The app calls only the supervisor's Responses endpoint. Specialists, models and tools are invisible to it, so the agent and gateway layers sit in every path.</td></tr>
     <tr><td>Identity, not keys</td><td>The app runs as a system-assigned managed identity. Its only role is Foundry Agent Consumer, scoped to the supervisor agent rather than the project, so it cannot call specialists directly.</td></tr>
-    <tr><td>Signed-in users only</td><td>App Service Easy Auth with Entra; only assigned users can sign in. The public site gets replays of real runs, never a live endpoint.</td></tr>
+    <tr><td>Enterprise sign-in</td><td>Entra ID through App Service Easy Auth, single tenant, assignment required, so Conditional Access and access reviews can apply as for any enterprise app. The public site gets replays of real runs, never a live endpoint.</td></tr>
     <tr><td>Thin app</td><td>Python and FastAPI with server-rendered HTML and a little JavaScript. No build step, no SPA, no secrets in settings.</td></tr>
     <tr><td>Platform vs domain</td><td>The app adds nothing to the platform layer. Moving it into Terraform and GitHub Actions later is an app-repo change, not a gateway change.</td></tr>
   </table></div>

@@ -1,0 +1,10 @@
+{%- comment -%} Entra identity at every hop of Ask WatMu. Shared by the Agent apps topic and Lab 2a. {%- endcomment -%}
+<div style="overflow-x:auto"><table>
+  <tr><th>Hop</th><th>Caller</th><th>Entra mechanism</th><th>What it may do</th></tr>
+  <tr><td>1 · User → app</td><td>Employee or customer account</td><td>OpenID Connect sign-in through App Service Authentication (Easy Auth), single tenant; the app registration requires assignment</td><td>Only assigned users or groups get in. Conditional Access (MFA, compliant device) can apply to it like any other enterprise app.</td></tr>
+  <tr><td>2 · App → supervisor</td><td>App's system-assigned managed identity</td><td>Token for the Foundry data plane, no secret to store or rotate</td><td><em>Foundry Agent Consumer</em> on the supervisor agent only, not the project</td></tr>
+  <tr><td>3 · Supervisor → specialists</td><td>Supervisor's Entra agent identity</td><td>Agent identity created by Foundry at deploy time, A2A token</td><td><em>Foundry Agent Consumer</em>, plus <em>Models User</em> on the <code>fast</code> alias for routing</td></tr>
+  <tr><td>4 · Specialist → model, tool</td><td>Each specialist's Entra agent identity</td><td>Token for the AI Gateway data plane</td><td><em>AI Gateway Models User</em> on its own alias, <em>Tools User</em> on its own tool server</td></tr>
+  <tr><td>5 · App, agents → telemetry</td><td>Each identity above</td><td>Entra-authenticated ingestion</td><td><em>Monitoring Metrics Publisher</em> on Application Insights</td></tr>
+</table></div>
+<p>No API keys anywhere in the path. Every permission is a role on a named scope, so access reviews, Conditional Access and audit logs work the way they already do for the rest of the enterprise. The one remaining secret is the sign-in app registration's client secret, which App Service holds as a setting; removing it is part of the infrastructure-as-code step.</p>
