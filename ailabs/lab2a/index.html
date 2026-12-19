@@ -13,7 +13,7 @@ description: Ask WatMu, a signed-in chat app on App Service that calls only the 
     <div><b>1</b><span>endpoint the app calls</span></div>
     <div><b>1</b><span>role, scoped to the supervisor</span></div>
     <div><b>0</b><span>gateway roles for the app</span></div>
-    <div><b>~12 s</b><span>warm turn, end to end</span></div>
+    <div><b>15–33 s</b><span>per specialist turn, end to end</span></div>
   </div>
 </div></div>
 
@@ -71,10 +71,20 @@ description: Ask WatMu, a signed-in chat app on App Service that calls only the 
 
   <details class="exp" open><summary><span class="n">05</span><h3>"Talk to a person"</h3><span class="pill ok">Fixed</span></summary><div class="body">
     <p>The supervisor sent this to the routing model, which asked a clarifying question instead of handing off, and the service agent offered a live transfer it cannot make.</p>
-    <div class="check"><b>Fix:</b> a rule hands off on "talk to a person" with no model call, and the service agent no longer offers transfers.</div>
+    <div class="check"><b>Fix:</b> a rule hands off on "talk to a person" with no model call, and the service agent no longer offers transfers. <b>After the fix:</b> handoff in 1.5 s, against 15 to 33 s for turns that reach a specialist.</div>
   </div></details>
 
-  <details class="exp" open><summary><span class="n">06</span><h3>The app calls the gateway directly</h3><span class="pill next">Next</span></summary><div class="body">
+  <details class="exp" open><summary><span class="n">06</span><h3>Confirm first, check later</h3><span class="pill next">Found</span></summary><div class="body">
+    <p>In the replay, the policy number was mistyped with a zero (<code>WM-H0-1042</code>). The service agent repeated the payment and asked for a yes, and only after the yes found that the policy does not exist.</p>
+    <div class="check"><b>Lesson:</b> validate with tools before asking the customer to confirm. The reply also said "Confirm yes to proceed." without a question mark, so the app's text heuristic showed no Yes/No buttons: structured metadata from the supervisor (Lab 2b) replaces guessing.</div>
+  </div></details>
+
+  <details class="exp" open><summary><span class="n">07</span><h3>Context carries a claims follow-up</h3><span class="pill ok">Run</span></summary><div class="body">
+    <p>The claims agent offered to request the missing documents. The next turn was only "Yes".</p>
+    <div class="check"><b>Observed:</b> the supervisor sent the "yes" back to the claims agent with the recent turns, and the agent called its document-request tool through the gateway.</div>
+  </div></details>
+
+  <details class="exp" open><summary><span class="n">08</span><h3>The app calls the gateway directly</h3><span class="pill next">Next</span></summary><div class="body">
     <p>A built-in probe calls the gateway's model endpoint with the app's own identity. With no gateway role it must be refused.</p>
     <div class="check"><b>Expected:</b> 403 from the gateway.</div>
   </div></details>
@@ -88,6 +98,7 @@ description: Ask WatMu, a signed-in chat app on App Service that calls only the 
     <tr><td>Portal can't enable Application Insights for the app</td><td>Code-less monitoring isn't offered for this runtime and region</td><td>Use the OpenTelemetry SDK with Entra ingestion and grant Monitoring Metrics Publisher</td></tr>
     <tr><td>Context lost between turns</td><td>An agent session id alone keeps the sandbox, not the history</td><td>Send a conversation id (or previous response id) every turn</td></tr>
     <tr><td>All users share one Foundry identity</td><td>The app calls Foundry as itself</td><td>Per-user isolation needs a custom role with the user-impersonation data action (Lab 2b)</td></tr>
+    <tr><td>Agent asks for a yes, then finds the record does not exist</td><td>Confirmation asked before validation</td><td>Look up the record first, then repeat it back for confirmation</td></tr>
     <tr><td>Old page script after a deploy</td><td>Browser cache</td><td>Version static asset URLs per deploy</td></tr>
   </table></div>
 </div></section>
